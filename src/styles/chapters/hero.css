@@ -1,46 +1,520 @@
-/* Chapter 0 · The Shutter */
-.hero { padding: 0; position: relative; }
-.hero__stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--ink); }
+/* ═══════════ Chapter 0 · The Glass Almirah ═══════════
+   One CSS 3D context: .almirah-fit (perspective) › .almirah-tilt › .almirah › every face.
+   Nothing between them may set overflow, opacity < 1, filter or clip-path, or the 3D flattens.
+   Unscaled geometry (JS scales .almirah-tilt to fit its column):
+     width 620 · crest 0–72 · glass case 72–492 · drawers 492–596 · plinth 596–626 · depth 110 */
 
-.hero__scene {
-  position: absolute; inset: 0; display: flex; align-items: flex-end; overflow: hidden;
-  background: var(--ink); will-change: transform;
-  box-shadow: 0 0 0 1px rgba(168, 131, 74, 0.35);
+.hero {
+  padding: 0; position: relative;
+  --teak-xd: #24140b; --teak-d: #3f2415; --teak: #66401f; --teak-l: #8a5a33;
+  --wood-v:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 6px, rgba(255, 220, 170, 0.035) 6px 7px, transparent 7px 13px),
+    linear-gradient(90deg, #5a361d, #6e4423 35%, #573319 62%, #6a4122);
+  --wood-h:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 5px, rgba(255, 220, 170, 0.035) 5px 6px, transparent 6px 11px),
+    linear-gradient(0deg, #5a361d, #6e4423 40%, #5c381c 70%, #6a4122);
+  --gold: #d6b26a;
 }
-/* Dawn light falling on the platform, art-directed with gradients until HERO-01 exists */
-.hero__light {
-  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+.hero__stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: #140d08; }
+
+/* ═══ The stall: fills the screen, top to bottom ═══
+   masthead space · signboard fascia · scalloped pelmet · interior (racks | almirah | racks) · counter */
+.stall {
+  position: absolute; inset: 0; display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  padding-top: 102px; /* fixed masthead */
+}
+
+/* Signboard fascia: teak beam carrying the maroon enamel board */
+.stall__fascia {
+  position: relative; z-index: 4;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
+  padding: clamp(5px, 0.9vh, 10px) var(--gutter);
+  background: var(--wood-h);
+  box-shadow: inset 0 3px 0 var(--teak-l), inset 0 -3px 0 var(--teak-xd), 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+.stall__board {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: clamp(4px, 0.7vh, 8px) clamp(28px, 5vw, 72px) clamp(4px, 0.7vh, 7px);
   background:
-    radial-gradient(60% 55% at 72% 28%, rgba(227, 178, 60, 0.22), transparent 70%),
-    radial-gradient(40% 40% at 20% 10%, rgba(168, 131, 74, 0.12), transparent 70%),
-    linear-gradient(90deg, rgba(26, 23, 20, 0.78) 0%, rgba(26, 23, 20, 0.35) 45%, rgba(26, 23, 20, 0) 70%),
-    linear-gradient(to top, rgba(26, 23, 20, 0.95) 0%, rgba(26, 23, 20, 0.2) 55%, rgba(26, 23, 20, 0.5) 100%);
+    radial-gradient(120% 140% at 50% 0%, rgba(255, 255, 255, 0.08), transparent 60%),
+    var(--maroon);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 3px var(--maroon), inset 0 0 0 4px var(--gold), inset 0 0 0 7px var(--maroon), inset 0 0 0 8px rgba(214, 178, 106, 0.5),
+    0 3px 0 var(--teak-xd), 0 10px 24px -10px rgba(0, 0, 0, 0.8);
 }
-.hero__ph { position: absolute; inset: 0; }
-.hero__ph img { object-position: center 55%; filter: sepia(0.3) contrast(1.05); }
-/* While it is still a placeholder, keep its label above the light; a real image stays beneath it */
-.hero__ph:not(:has(img)) { z-index: 2; pointer-events: none; }
-.hero__ph .ph-box__id { top: auto; bottom: 40px; left: auto; right: var(--gutter); }
-.hero__ph .ph-box__meta { left: var(--gutter); right: var(--gutter); bottom: 20px; text-align: right; }
+.stall__board-hi { font-family: var(--f-deva); font-weight: 600; font-size: clamp(0.7rem, 1.2vh, 0.95rem); color: var(--gold); letter-spacing: 0.04em; }
+.stall__board-name {
+  font-family: var(--f-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+  font-size: clamp(1.3rem, min(2.7vw, 3.7vh), 2.5rem); line-height: 1.05; color: #f3e0ad;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+.stall__board-trade { font-family: var(--f-mono); font-size: clamp(0.55rem, 1vh, 0.7rem); letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); }
 
-.hero__copy {
-  position: relative; z-index: 2; width: 100%; max-width: 1440px;
-  padding: 0 var(--gutter) clamp(72px, 13vh, 150px);
+.stall__clock { justify-self: start; }
+.stall__clock-face {
+  position: relative; display: block; width: clamp(42px, 6.4vh, 60px); aspect-ratio: 1; border-radius: 50%;
+  background:
+    repeating-conic-gradient(from -1deg, #1a1714 0 2deg, transparent 2deg 30deg) content-box,
+    radial-gradient(circle, #f6eedb 60%, #e6dac3);
+  padding: 3px; border: 3px solid #1a1714;
+  box-shadow: 0 0 0 3px var(--brass), 0 4px 10px rgba(0, 0, 0, 0.5);
 }
-.hero__copy .eyebrow { color: var(--brass); margin-bottom: 22px; }
+.stall__clock-face::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: #f6eedb; }
+.stall__hand { z-index: 1; position: absolute; left: 50%; bottom: 50%; width: 2px; margin-left: -1px; background: #1a1714; transform-origin: bottom; border-radius: 2px; }
+.stall__hand--h { height: 26%; width: 3px; margin-left: -1.5px; }
+.stall__hand--m { height: 36%; }
+.stall__clock-face b { z-index: 2; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--maroon); }
+.stall__platform { justify-self: end; transform: rotate(-1.5deg); }
+
+/* Scalloped tin pelmet under the fascia */
+.stall__valance {
+  position: relative; z-index: 3; height: 16px;
+  background: radial-gradient(circle at 12px 0, #7a1f22 11px, transparent 12px) 0 0 / 24px 16px repeat-x;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
+}
+
+/* Hanging lamps; they switch on in the intro */
+.stall__lamps {
+  position: absolute; z-index: 3; left: 0; right: 0; top: -16px;
+  pointer-events: none;
+}
+.stall__lamps i { position: absolute; top: 0; display: block; width: 2px; height: clamp(18px, 4vh, 40px); background: #1a1714; }
+.stall__lamps i::before { /* shade */
+  content: ''; position: absolute; left: 50%; top: 100%; width: 34px; height: 14px; margin-left: -17px;
+  background: linear-gradient(#2e4a3e, #1f3a2e); border-radius: 17px 17px 2px 2px; box-shadow: inset 0 -2px 0 var(--brass);
+}
+.stall__lamps i::after { /* glow */
+  content: ''; position: absolute; left: 50%; top: calc(100% + 12px); width: 420px; height: 380px; margin-left: -210px;
+  background: radial-gradient(closest-side at 50% 0, rgba(255, 214, 140, 0.26), rgba(255, 190, 100, 0.07) 55%, rgba(255, 190, 100, 0) 100%);
+  opacity: var(--lit, 1);
+}
+
+/* Stall interior: dark plank wall, two pillars, racks either side of the almirah */
+.stall__body {
+  position: relative; min-height: 0;
+  display: grid; grid-template-columns: minmax(0, 0.64fr) minmax(0, 1.72fr) minmax(0, 0.64fr);
+  padding-inline: calc(var(--gutter) + 26px);
+  background:
+    linear-gradient(to top, #110904 0, #22130a 5.5%, rgba(0, 0, 0, 0.55) 5.6%, rgba(0, 0, 0, 0) 9%), /* floor + skirting */
+    radial-gradient(50% 60% at 50% 30%, rgba(255, 200, 120, 0.14), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0 2px, transparent 2px 64px),
+    linear-gradient(90deg, #26150b, #331d10 50%, #26150b);
+}
+.stall__body::before, .stall__body::after { /* teak pillars with brass capitals */
+  content: ''; position: absolute; z-index: 2; top: 0; bottom: 0; width: 26px;
+  background:
+    linear-gradient(var(--brass), #6e5228) 0 0 / 100% 10px no-repeat,
+    var(--wood-v);
+  box-shadow: inset -3px 0 0 rgba(0, 0, 0, 0.35), inset 3px 0 0 rgba(255, 220, 170, 0.08), 0 0 18px rgba(0, 0, 0, 0.6);
+}
+.stall__body::before { left: var(--gutter); }
+.stall__body::after { right: var(--gutter); }
+
+/* Periodicals clipped on strings, the way stalls display magazines */
+.rack {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-evenly;
+  padding: 2vh clamp(8px, 1.4vw, 22px);
+}
+.rack__line {
+  position: relative; display: flex; justify-content: space-around; padding-top: 4px;
+  perspective: 700px; /* each sheet swings in real 3D */
+}
+.rack__line::before { /* the string; it bobs when a sheet swings (GSAP) */
+  content: ''; position: absolute; left: -20px; right: -20px; top: 4px; height: 1px;
+  background: linear-gradient(90deg, rgba(214, 178, 106, 0.3), rgba(214, 178, 106, 0.7), rgba(214, 178, 106, 0.3));
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+.mag {
+  position: relative; flex: none; display: block;
+  width: clamp(52px, min(5.2vw, 9.4vh), 96px); aspect-ratio: 3 / 4.1;
+  transform-origin: 50% 0; transform: rotate(var(--r)); transform-style: preserve-3d;
+  animation: sway 7s ease-in-out infinite alternate; animation-delay: var(--d);
+  cursor: pointer;
+}
+.mag__peg { /* wooden clothes-peg on the string */
+  position: absolute; z-index: 2; left: 50%; top: -8px; width: 7px; height: 16px; margin-left: -3.5px;
+  background: linear-gradient(90deg, #d8b57a, #9a7744 60%, #7a5a2e); border-radius: 1px 1px 2px 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.mag__sheet {
+  position: absolute; inset: 0; display: block;
+  transform-origin: 50% 0; transform-style: preserve-3d;
+}
+.mag__front, .mag__back { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 1px; }
+.mag__front {
+  container-type: inline-size;
+  display: flex; flex-direction: column; align-items: stretch; padding: 9% 9% 7%;
+  color: var(--ink2, #1a1714);
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.18), transparent 38%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.16), transparent 7%),
+    var(--c);
+  box-shadow: 0 8px 14px -6px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.mag__back { transform: rotateX(180deg); background: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)), var(--c); }
+.mag__name {
+  font-family: var(--f-board); font-weight: 600; text-transform: uppercase; text-align: center;
+  font-size: 15cqi; letter-spacing: 0.05em; line-height: 1.05; white-space: nowrap;
+  padding-bottom: 5cqi; border-bottom: 1.5px solid currentColor;
+}
+.mag__name[lang="hi"], .mag__name[lang="bn"] { font-family: var(--f-deva); text-transform: none; letter-spacing: 0; font-size: 17cqi; }
+.mag__art { flex: 1; margin-top: 8cqi; background: var(--art); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.mag__foot {
+  margin-top: 6cqi; text-align: center; font-family: var(--f-mono); font-size: 7.5cqi; letter-spacing: 0.08em;
+  text-transform: uppercase; opacity: 0.75;
+}
+@keyframes sway { from { transform: rotate(var(--r)); } to { transform: rotate(calc(var(--r) * -0.6)); } }
+
+/* Counter: teak top edge, panelled front carrying the headline */
+.stall__counter { position: relative; z-index: 4; }
+.stall__counter::before { /* counter top */
+  content: ''; display: block; height: 16px;
+  background: linear-gradient(#a06c3d, #7a4e2b 45%, #4a2b17);
+  box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.45);
+}
+.stall__counter-front {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px clamp(24px, 4vw, 72px);
+  padding: clamp(12px, 2vh, 22px) calc(var(--gutter) + 26px) clamp(14px, 2.2vh, 24px);
+  background:
+    linear-gradient(rgba(20, 12, 6, 0.55), rgba(20, 12, 6, 0.8)),
+    var(--wood-h);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 170, 0.12);
+}
+.hero__copy .eyebrow { color: var(--gold); margin-bottom: 6px; }
 .hero__title {
-  font-family: var(--f-display); font-weight: 500; font-size: var(--t-hero);
-  line-height: 0.94; letter-spacing: -0.02em; max-width: 10ch;
+  font-family: var(--f-display); font-weight: 500; font-size: clamp(2rem, min(3.3vw, 5.4vh), 3.9rem);
+  line-height: 1; letter-spacing: -0.015em; color: #f3e6c8; white-space: nowrap;
 }
-.hero__sub { margin-top: 26px; font-style: italic; font-size: var(--t-lede); color: var(--muted-on-dark); }
-
+@media (max-width: 699px) { .hero__title { white-space: normal; }
+}
+.hero__side { display: flex; align-items: center; justify-content: flex-end; gap: clamp(16px, 2.4vw, 36px); }
+.hero__sub { font-size: clamp(0.9rem, 1vw, 1.05rem); line-height: 1.5; color: var(--muted-on-dark); max-width: 24em; }
+.hero__actions { display: flex; flex-wrap: nowrap; gap: 10px; flex: none; }
+/* Brass plate on the counter's edge with the scroll cue */
 .hero__cue {
-  position: absolute; z-index: 3; left: 50%; bottom: 26px; transform: translateX(-50%);
-  display: flex; flex-direction: column; align-items: center; gap: 12px;
-  font-family: var(--f-mono); font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase;
-  color: var(--paper-on-dark);
+  position: absolute; z-index: 5; left: 50%; top: 0; transform: translate(-50%, -2px);
+  display: flex; align-items: center; gap: 8px; padding: 3px 14px;
+  font-family: var(--f-mono); font-size: 0.625rem; letter-spacing: 0.2em; text-transform: uppercase; color: #2a1a0c;
+  background: linear-gradient(#f0d48e, #b8935a 60%, #8a6a3a); border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 200, 0.5), 0 2px 4px rgba(0, 0, 0, 0.5);
 }
-.hero__cue-line { width: 1px; height: 46px; background: var(--brass); transform-origin: top; animation: cue 2.4s var(--ease-out) infinite; }
-@keyframes cue { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+.hero__cue::before, .hero__cue::after { content: ''; width: 4px; height: 4px; border-radius: 50%; background: #5c4220; }
+.btn--brass { background: var(--brass); color: var(--ink); }
+.btn--brass:hover { background: var(--paper-on-dark); }
+
+.hero__almirah { position: relative; z-index: 1; min-height: 0; }
+/* contact shadow where the plinth meets the floor */
+.hero__almirah::after {
+  content: ""; position: absolute; left: 50%; bottom: calc(4% - 14px); width: min(92%, 640px); height: 40px; transform: translateX(-50%);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0) 100%); pointer-events: none; z-index: -1;
+}
+.almirah-fit {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  perspective: 2000px; perspective-origin: 50% 40%;
+}
+/* centred absolutely: as a grid item its 626px track would overflow from the top and push it down */
+/* stands on the stall floor: anchored by its base (JS scales it from 50% 100%) */
+.almirah-tilt { position: absolute; left: 50%; bottom: 4%; width: 620px; height: 626px; margin-left: -310px; transform-style: preserve-3d; }
+.almirah { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.almirah *, .almirah *::before, .almirah *::after { transform-style: preserve-3d; }
+
+/* ── Crest: cornice + painted enamel sign ── */
+.almirah__crest {
+  position: absolute; top: 0; left: -14px; right: -14px; height: 72px;
+  background: var(--wood-h);
+  border-radius: 10px 10px 0 0;
+  box-shadow: inset 0 6px 0 var(--teak-l), inset 0 9px 0 var(--teak-xd), inset 0 -4px 0 var(--teak-xd);
+  display: grid; place-items: start center; padding-top: 13px;
+}
+/* carved dentil moulding under the cornice, and a projecting lip on top */
+.almirah__crest::after {
+  content: ''; position: absolute; left: 10px; right: 10px; bottom: 6px; height: 7px;
+  background: repeating-linear-gradient(90deg, #8a5a33 0 7px, #2b170b 7px 11px);
+  box-shadow: 0 1px 0 rgba(255, 220, 170, 0.15);
+}
+.almirah__crest::before {
+  content: ''; position: absolute; left: -6px; right: -6px; top: -6px; height: 10px; border-radius: 4px 4px 1px 1px;
+  background: linear-gradient(#a06c3d, #6a4122); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+.almirah__crest-top {
+  position: absolute; top: 0; left: 0; right: 0; height: 124px;
+  background: var(--wood-v); filter: brightness(1.15);
+  transform-origin: top; transform: rotateX(-90deg);
+}
+.almirah__sign {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 26px 5px; background: var(--maroon); border-radius: 3px;
+  box-shadow: inset 0 0 0 2px var(--maroon), inset 0 0 0 3px var(--gold), 0 2px 0 var(--teak-xd);
+  transform: translateZ(2px);
+}
+.almirah__sign-name { font-family: var(--f-display); font-weight: 600; font-size: 22px; line-height: 1; letter-spacing: 0.06em; color: #f1dca6; text-transform: uppercase; }
+.almirah__sign-sub { font-family: var(--f-mono); font-size: 8px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+.almirah__sign-sub [lang="hi"] { font-family: var(--f-deva); letter-spacing: 0.04em; font-size: 9px; }
+
+/* ── Outer side panels (give the cabinet its depth) ── */
+.almirah__side {
+  position: absolute; top: 72px; width: 110px; height: 524px;
+  background: var(--wood-v); filter: brightness(0.72);
+}
+.almirah__side--l { left: 0; transform-origin: left; transform: rotateY(90deg); }
+.almirah__side--r { right: 0; transform-origin: right; transform: rotateY(-90deg); }
+
+/* ── Glass case ── */
+.almirah__case {
+  position: absolute; top: 72px; left: 0; width: 620px; height: 420px;
+  /* a frame only: the middle stays open so the shelves behind show through */
+  border: 18px solid #5f3a1d;
+  border-image: linear-gradient(135deg, #7a4d2b, #5a361d 40%, #6e4423 70%, #553219) 1;
+  box-shadow: 0 0 0 2px var(--teak-xd);
+}
+/* brass rosettes on the four corners of the frame, plus a gold pinstripe round the opening */
+.almirah__case::after {
+  --ros: radial-gradient(circle, #f6e0a0 0 2.5px, #b8935a 3px 4.5px, #5c4220 5px 5.5px, transparent 6px);
+  content: ''; position: absolute; inset: -18px; pointer-events: none; transform: translateZ(1px);
+  background: var(--ros) 0 0 / 18px 18px no-repeat, var(--ros) 100% 0 / 18px 18px no-repeat,
+    var(--ros) 0 100% / 18px 18px no-repeat, var(--ros) 100% 100% / 18px 18px no-repeat;
+}
+.almirah__interior { position: absolute; inset: 0; }
+.almirah__back {
+  position: absolute; inset: 0; transform: translateZ(-108px);
+  background:
+    radial-gradient(70% 45% at 50% 0%, rgba(255, 205, 120, 0.28), transparent 70%),
+    linear-gradient(#2a170c, #1a0e07);
+}
+.almirah__wall { position: absolute; background: linear-gradient(90deg, #2e1a0e, #3d2414); }
+.almirah__wall--l { left: 0; top: 0; width: 110px; height: 100%; transform-origin: left; transform: rotateY(90deg); }
+.almirah__wall--r { right: 0; top: 0; width: 110px; height: 100%; transform-origin: right; transform: rotateY(-90deg); }
+.almirah__wall--t { left: 0; right: 0; top: 0; height: 110px; transform-origin: top; transform: rotateX(-90deg); background: #241309; }
+
+.almirah__row {
+  position: absolute; left: 0; right: 0; height: 128px;
+  display: flex; align-items: flex-end; gap: 1px; padding: 0 14px 10px;
+}
+.almirah__row:nth-of-type(1) { top: 0; }
+.almirah__row:nth-of-type(2) { top: 128px; }
+.almirah__row:nth-of-type(3) { top: 256px; }
+.almirah__row::before { /* plank top */
+  content: ''; position: absolute; left: 0; right: 0; bottom: 10px; height: 110px;
+  background: linear-gradient(to top, #7a4e2c, #4a2b17);
+  transform-origin: bottom; transform: rotateX(90deg);
+}
+.almirah__row::after { /* plank front edge */
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 10px;
+  background: linear-gradient(#9a6a3e, #5e3a1f); transform: translateZ(0.5px);
+  box-shadow: 0 6px 10px -4px rgba(0, 0, 0, 0.6);
+}
+.almirah__row li { display: block; }
+
+.spine {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  width: var(--w); height: var(--h); padding: 6px 0;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.1) 30%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.3)),
+    linear-gradient(rgba(0, 0, 0, var(--shade)), rgba(0, 0, 0, var(--shade))),
+    var(--c);
+  border-radius: 2px 2px 1px 1px;
+  transform: translateZ(-30px);
+  transition: transform 0.45s var(--ease-out), box-shadow 0.45s;
+}
+.spine__band { width: 70%; height: 3px; border-block: 1px solid var(--gold); opacity: 0.8; }
+.spine__title {
+  flex: 1; min-height: 0; overflow: hidden; margin: 4px 0;
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  font-family: var(--f-display); font-weight: 600; font-size: 9px; line-height: 1; letter-spacing: 0.04em;
+  color: #f1dca6; white-space: nowrap; text-overflow: ellipsis;
+}
+.almirah.is-open .spine:hover, .almirah.is-open .spine:focus-visible { transform: translateZ(-12px) translateY(-7px); box-shadow: 0 8px 12px -6px rgba(0, 0, 0, 0.7); }
+
+/* ── Glass doors ── */
+.door { position: absolute; top: 0; width: 292px; height: 384px; }
+.door--l { left: 0; transform-origin: left center; }
+.door--r { left: 292px; transform-origin: right center; }
+.door__leaf {
+  position: absolute; inset: 0; display: block;
+  border: 12px solid transparent; border-radius: 2px;
+  border-image: linear-gradient(135deg, #7d5030, #5a3519 50%, #6f4527) 1;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.45);
+  transition: transform 0.8s var(--ease-out);
+}
+.door--l .door__leaf { transform-origin: left center; }
+.door--r .door__leaf { transform-origin: right center; }
+.door__glass {
+  position: absolute; inset: 0; overflow: hidden;
+  background:
+    linear-gradient(transparent 106px, #5f3a1d 106px 116px, transparent 116px 234px, #5f3a1d 234px 244px, transparent 244px),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0 8%, transparent 8% 26%, rgba(255, 255, 255, 0.07) 26% 30%, transparent 30% 70%, rgba(255, 255, 255, 0.05) 70% 74%, transparent 74%),
+    rgba(190, 215, 205, 0.07);
+  box-shadow: inset 0 0 24px rgba(180, 210, 200, 0.12);
+}
+.door__glare {
+  position: absolute; top: -20%; bottom: -20%; left: -70%; width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28) 45%, rgba(255, 255, 255, 0.05) 60%, transparent);
+  transform: skewX(-14deg);
+}
+.door__knob {
+  position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f3dc9c, #a8834a 55%, #5c4220);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); transform: translateZ(4px);
+}
+.door--l .door__knob { right: -9px; }
+.door--r .door__knob { left: -9px; }
+.door { pointer-events: none; } /* the doors only open with scroll */
+
+/* ── Drawers ── */
+.almirah__drawers {
+  position: absolute; top: 492px; left: 0; width: 620px; height: 104px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px 14px;
+  background: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12)), var(--wood-v);
+  box-shadow: inset 0 3px 0 var(--teak-xd), inset 0 0 0 3px var(--teak-xd);
+}
+.drawer { position: relative; background: #0f0804; box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.9); }
+.drawer__move, .drawer__slide { position: absolute; inset: 0; }
+.drawer__slide { transition: transform 0.7s var(--ease-out); }
+.drawer__front {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: var(--wood-h);
+  box-shadow: inset 0 0 0 2px var(--teak-xd), inset 0 0 0 4px rgba(138, 90, 51, 0.7), inset 0 -6px 10px rgba(0, 0, 0, 0.35);
+  transform: translateZ(1px);
+}
+.drawer__card {
+  display: flex; flex-direction: column; align-items: center; padding: 3px 10px 2px; min-width: 84px;
+  background: #efe3c8; color: var(--ink); border: 2px solid #b8955a; border-radius: 1px;
+  font-family: var(--f-mono); font-size: 7px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.3;
+}
+.drawer__card [lang="hi"] { font-family: var(--f-deva); font-size: 8px; letter-spacing: 0; }
+.drawer__pull {
+  width: 34px; height: 9px; border-radius: 0 0 18px 18px;
+  background: linear-gradient(#f0d48e, #a8834a 60%, #6e5228); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
+}
+.drawer__front:focus-visible { outline: 2px solid var(--board); outline-offset: -2px; }
+.drawer__floor { /* lies flat behind the front, visible once the drawer is out */
+  position: absolute; left: 2px; right: 2px; bottom: 0; height: 88px;
+  display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px;
+  background: linear-gradient(#3b2213, #2a170c);
+  transform-origin: bottom; transform: rotateX(90deg);
+}
+.drawer__floor i {
+  display: block; width: 26px; height: 36px; border-radius: 1px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.25), transparent 30%), var(--c);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5); transform: translateZ(3px) rotate(var(--r));
+}
+.drawer__wall { position: absolute; bottom: 0; width: 88px; height: 70%; background: #4a2b17; }
+.drawer__wall--l { left: 2px; transform-origin: left; transform: rotateY(90deg); }
+.drawer__wall--r { right: 2px; transform-origin: right; transform: rotateY(-90deg); }
+
+/* ── Plinth ── */
+.almirah__plinth {
+  position: absolute; top: 596px; left: -10px; right: -10px; height: 30px;
+  background: linear-gradient(#3a2112, #1c0f07);
+  box-shadow: inset 0 3px 0 var(--teak-l), 0 30px 50px rgba(0, 0, 0, 0.75);
+  border-radius: 0 0 3px 3px;
+}
+
+/* ── Free-standing 3D books (six faces) ── */
+.almirah__books { position: absolute; inset: 0; pointer-events: none; }
+.b3 { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); }
+.b3 > span { position: absolute; backface-visibility: hidden; }
+.b3__front, .b3__back { inset: 0; border-radius: 1px 3px 3px 1px; }
+.b3__front {
+  transform: translateZ(calc(var(--t) / 2));
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
+  padding: 10% 9%; overflow: hidden;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.08) 8%, transparent 14%), var(--c);
+  box-shadow: inset 0 0 0 3px var(--c), inset 0 0 0 4px var(--gold);
+  color: #f1dca6;
+}
+.b3__front img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.b3__front.has-img > span { display: none; }
+.b3__front::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255, 255, 255, 0.22), transparent 40%); pointer-events: none; }
+.b3__series { font-family: var(--f-mono); font-size: 4px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.b3__title { font-family: var(--f-display); font-weight: 600; font-size: 9px; line-height: 1.05; }
+.b3__meta { font-family: var(--f-mono); font-size: 4px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; }
+.b3__back { transform: rotateY(180deg) translateZ(calc(var(--t) / 2)); background: var(--c); filter: brightness(0.7); }
+.b3__spine, .b3__pages { top: 0; height: 100%; width: var(--t); left: calc(50% - var(--t) / 2); }
+.b3__spine {
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.1) 30%, transparent 55%, rgba(0, 0, 0, 0.3)), var(--c);
+}
+.b3__spine span {
+  writing-mode: vertical-rl; transform: rotate(180deg); max-height: 80%; overflow: hidden; white-space: nowrap;
+  font-family: var(--f-display); font-weight: 600; font-size: 9px; color: #f1dca6;
+}
+.b3__pages {
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 1px));
+  background: repeating-linear-gradient(90deg, #efe4cb 0 1px, #d9caa8 1px 2px);
+}
+.b3__top, .b3__bottom {
+  left: 0; width: 100%; height: var(--t); top: calc(50% - var(--t) / 2);
+  background: repeating-linear-gradient(0deg, #efe4cb 0 1px, #d9caa8 1px 2px);
+}
+.b3__top { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); }
+.b3__bottom { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); }
+
+/* ── Catalogue card for a picked book ── */
+.hero__card {
+  position: absolute; z-index: 6; left: var(--gutter); bottom: 28px;
+  width: min(360px, calc(100% - 2 * var(--gutter)));
+  padding: 20px 22px 16px 44px;
+  background: var(--ledger); color: var(--ink); border-radius: 3px;
+  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.8);
+}
+.hero__card[hidden] { display: none; }
+.hero__card::before { content: ''; position: absolute; left: 26px; top: 14px; bottom: 14px; border-left: 1px dashed rgba(26, 23, 20, 0.25); }
+.hero__card-hole { position: absolute; left: 11px; top: 18px; width: 9px; height: 9px; border-radius: 50%; background: #140d08; }
+.hero__card-series { font-family: var(--f-mono); font-size: var(--t-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--maroon); }
+.hero__card-title { margin-top: 6px; font-family: var(--f-display); font-weight: 600; font-size: 1.8rem; line-height: 1.05; }
+.hero__card-meta { margin-top: 6px; font-size: 0.95rem; color: var(--muted); }
+.hero__card-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.hero__card .link-arrow { margin-top: 16px; --accent: var(--maroon); }
+.hero__card-close {
+  margin-top: 16px; font-family: var(--f-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 8px 12px; border: 1px solid rgba(26, 23, 20, 0.25); border-radius: 999px;
+}
+.hero__card-close:hover { background: var(--ink); color: var(--paper); }
+
+/* ── Scroll cue ── */
+
+/* ── Without JS or with reduced motion the almirah simply stands open ── */
+.no-js .door--l, .reduce-motion .door--l { transform: rotateY(-112deg); }
+.no-js .door--r, .reduce-motion .door--r { transform: rotateY(112deg); }
 .no-js .hero__cue, .reduce-motion .hero__cue { display: none; }
-@media (prefers-reduced-motion: reduce) { .hero__cue-line { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero__cue-line, .mag { animation: none; }
+  .door__leaf, .spine, .drawer__slide { transition: none; }
+}
+
+/* ── Tablet: narrower racks ── */
+@media (max-width: 1099px) {
+  .stall__body { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr) minmax(0, 0.6fr); }
+  .rack__line .mag:nth-child(n + 3) { display: none; }
+}
+/* ── Phones: almirah fills the stall, racks and clock step aside ── */
+@media (max-width: 699px) {
+  .stall { padding-top: 88px; }
+  .stall__fascia { grid-template-columns: 1fr; padding-block: 8px; }
+  .stall__clock, .stall__platform { display: none; }
+  .stall__board { padding-inline: 18px; }
+  .stall__board-trade { letter-spacing: 0.14em; }
+  .stall__body { grid-template-columns: 1fr; padding-inline: calc(var(--gutter) + 20px); }
+  .stall__body::before, .stall__body::after { width: 18px; }
+  .rack { display: none; }
+  .stall__lamps i:nth-child(n + 3) { display: none; }
+  .stall__counter-front { grid-template-columns: 1fr; padding-inline: var(--gutter); gap: 10px; }
+  .hero__title { font-size: clamp(2rem, 9vw, 2.8rem); }
+  .hero__sub { display: none; }
+  .hero__actions { margin-top: 4px; }
+  .hero__actions .btn { min-height: 40px; padding: 0 16px; }
+  .hero__cue { display: none; }
+}
+
+/* lamps hang over the racks and just outside the almirah's crest */
+.stall__lamps i:nth-child(1) { left: 13%; }
+.stall__lamps i:nth-child(2) { left: 29%; }
+.stall__lamps i:nth-child(3) { left: 71%; }
+.stall__lamps i:nth-child(4) { left: 87%; }
+@media (max-width: 699px) {
+  .stall__lamps i:nth-child(1) { left: 22%; }
+  .stall__lamps i:nth-child(2) { left: 78%; }
+}

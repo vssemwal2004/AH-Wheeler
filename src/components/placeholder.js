@@ -29,7 +29,7 @@ export function placeholderMarkup({ slot, caption = '', date = '', ratio = '4/3'
     const figcaption = variant === 'bare' || variant === 'nocap'
       ? ''
       : `<figcaption class="caption">${img.caption}<span class="caption__credit">${img.credit}</span></figcaption>`;
-    return `<div class="ph-box has-img" style="--ratio: ${ratio}">${tag}</div>${figcaption}`;
+    return `<div class="ph-box has-img${img.fit === 'contain' ? ' ph-box--contain' : ''}" style="--ratio: ${ratio}">${tag}</div>${figcaption}`;
   }
 
   const meta = [caption, date, ratioLabel(ratio)].filter(Boolean).join(' · ');

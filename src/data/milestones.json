@@ -1,58 +1,30 @@
 [
   {
-    "slot": "TL-01",
+    "slot": "MS-1877",
     "year": "1877",
-    "title": "The first stall",
-    "body": "A bookstall opens on the platform at Allahabad, selling newspapers, magazines and books to passengers waiting for their trains.",
-    "caption": "Allahabad · 1877",
-    "verify": true
+    "title": "Émile Edward Moreau and the beginning of the legacy",
+    "body": "A personal collection of books placed at Allahabad Railway Station grows into a bookselling partnership with Arthur Henry Wheeler, and a name India still knows.",
+    "verify": false
   },
   {
-    "slot": "TL-02",
-    "year": "1888",
-    "title": "The Indian Railway Library",
-    "body": "Wheeler publishes cheap, paper-covered books made for train journeys, including six early collections by Rudyard Kipling, among them Soldiers Three.",
-    "caption": "Indian Railway Library · 1888–89",
-    "verify": true
+    "slot": "MS-1922",
+    "year": "1922",
+    "title": "T.K. Banerjee becomes a partner at A.H. Wheeler",
+    "body": "Having joined the Calcutta office in 1899, Tinkari Kumar Banerjee takes Wheeler into regional-language literature along India’s growing railway network.",
+    "verify": false
   },
+  { "slot": "MS-1950", "year": "1950", "title": "A new era of ownership", "body": "", "verify": false },
+  { "slot": "MS-1961", "year": "1961", "title": "Evolving railway partnerships", "body": "", "verify": false },
+  { "slot": "MS-1993", "year": "1993", "title": "Celebrating 115 years of legacy", "body": "", "verify": false },
+  { "slot": "MS-2004", "year": "2004", "title": "Changing railway policies", "body": "", "verify": false },
+  { "slot": "MS-2017", "year": "2017", "title": "Reinventing the retail experience", "body": "", "verify": false },
+  { "slot": "MS-2026A", "year": "2026", "title": "Closure of 55 stalls in Mumbai", "body": "", "verify": false },
+  { "slot": "MS-2026B", "year": "2026", "title": "New ventures and the A.H. Group", "body": "", "verify": false },
   {
-    "slot": "TL-03",
-    "year": "1890s",
-    "title": "Along the network",
-    "body": "As the railway grows, stalls follow it, from great junctions to smaller halts, wherever passengers have time to read.",
-    "caption": "Date to be confirmed",
-    "verify": true
-  },
-  {
-    "slot": "TL-04",
-    "year": "19··",
-    "title": "Reading in many languages",
-    "body": "Newspapers and books in Indian languages take their place beside English titles on the shelves.",
-    "caption": "Date to be confirmed",
-    "verify": true
-  },
-  {
-    "slot": "TL-05",
-    "year": "19··",
-    "title": "The Banerjee family",
-    "body": "Stewardship of the company passes to the Banerjee family, who carry the stalls through a changing country.",
-    "caption": "Date to be confirmed",
-    "verify": true
-  },
-  {
-    "slot": "TL-06",
-    "year": "1947",
-    "title": "A new nation, the same platforms",
-    "body": "Independent India keeps travelling, and keeps reading. The stalls remain a fixture of the station.",
-    "caption": "Post-Independence",
-    "verify": true
-  },
-  {
-    "slot": "TL-07",
-    "year": "TODAY",
-    "title": "Still on the platform",
-    "body": "Wheeler stalls still serve travellers, and some historic kiosks are now recognised as heritage structures in their own right.",
-    "caption": "Present day",
-    "verify": true
+    "slot": "MS-2027",
+    "year": "2027",
+    "title": "Celebrating 150 years of legacy",
+    "body": "From one bookstall at Allahabad in 1877 to 2027: a century and a half on India’s railway platforms.",
+    "verify": false
   }
 ]

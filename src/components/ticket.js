@@ -47,6 +47,12 @@ export function initTicket({ scrollTo }) {
   });
   setCurrent(0);
 
+  // step aside once the footer's links come up, so it never covers them
+  ScrollTrigger.create({
+    trigger: '.footer__main', start: 'top 85%', end: () => ScrollTrigger.maxScroll(window) + 1,
+    toggleClass: { targets: ticket, className: 'is-away' },
+  });
+
   const setOpen = (open) => {
     menu.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));

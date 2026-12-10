@@ -1,28 +1,87 @@
 /* ═══════════ Masthead ═══════════ */
+/* A brass rail strip on top, then a teak bar. Nav labels roll over like a 3D cube,
+   the emblem spins like a coin, the CTA flips like a ticket. */
 .masthead {
   position: fixed; inset: 0 0 auto 0; z-index: 50;
-  display: flex; align-items: center; gap: 32px;
-  padding: 22px var(--gutter);
   color: var(--paper-on-dark);
-  transition: padding 0.5s var(--ease-out), background 0.5s, backdrop-filter 0.5s;
 }
-.masthead.is-condensed {
-  padding-block: 12px;
-  background: rgba(26, 23, 20, 0.9);
+.masthead__rail {
+  display: flex; justify-content: center; align-items: center; gap: 28px; height: 28px; overflow: hidden;
+  font-family: var(--f-mono); font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--brass);
+  background: linear-gradient(#2b190d, #1d1109);
+  border-bottom: 1px solid rgba(168, 131, 74, 0.3);
+  transition: margin-top 0.5s var(--ease-out), opacity 0.4s;
+}
+.masthead__rail i { font-style: normal; }
+.masthead__rail-hi { font-family: var(--f-deva); letter-spacing: 0.04em; font-size: 0.75rem; color: var(--paper-on-dark); opacity: 0.8; }
+.masthead.is-condensed .masthead__rail { margin-top: -29px; opacity: 0; }
+
+.masthead__bar {
+  display: flex; align-items: center; gap: 32px;
+  padding: 14px var(--gutter);
+  background: linear-gradient(rgba(20, 13, 8, 0.75), rgba(20, 13, 8, 0));
+  transition: padding 0.5s var(--ease-out), background 0.5s, box-shadow 0.5s;
+}
+.masthead.is-condensed .masthead__bar {
+  padding-block: 9px;
+  background: rgba(33, 20, 11, 0.94);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(168, 131, 74, 0.25);
+  box-shadow: inset 0 -1px 0 rgba(168, 131, 74, 0.45), 0 10px 30px -18px rgba(0, 0, 0, 0.8);
 }
-.masthead__logo { display: flex; align-items: baseline; gap: 14px; text-decoration: none; margin-right: auto; }
-.wordmark { font-family: var(--f-display); font-weight: 600; font-size: 1.5rem; letter-spacing: 0.01em; white-space: nowrap; }
+.masthead__logo { display: flex; align-items: center; gap: 14px; text-decoration: none; margin-right: auto; perspective: 400px; }
+.masthead__name { display: flex; flex-direction: column; line-height: 1.1; }
+.emblem {
+  display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f0d48e, #a8834a 55%, #5c4220);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  transition: transform 0.9s var(--ease-out);
+}
+.emblem__inner {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--maroon); box-shadow: inset 0 0 0 1px #f0d48e;
+  font-family: var(--f-display); font-weight: 600; font-size: 0.8rem; letter-spacing: 0.04em; color: #f1dca6;
+}
+.masthead__logo:hover .emblem, .masthead__logo:focus-visible .emblem { transform: rotateY(360deg); }
+.wordmark { font-family: var(--f-display); font-weight: 600; font-size: 1.45rem; letter-spacing: 0.01em; white-space: nowrap; }
 .wordmark em { font-style: italic; font-weight: 500; color: var(--brass); }
 .wordmark--lg { font-size: clamp(2rem, 4vw, 3rem); }
-.masthead__est { font-family: var(--f-mono); font-size: var(--t-label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass); }
-.masthead__nav { display: flex; gap: 28px; }
+.masthead__est { font-family: var(--f-mono); font-size: 0.65rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brass); }
+
+.masthead__nav { display: flex; gap: 26px; }
 .masthead__nav a {
-  font-family: var(--f-ui); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.1em;
-  text-transform: uppercase; text-decoration: none; opacity: 0.8; transition: opacity 0.3s;
+  font-family: var(--f-ui); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.12em;
+  text-transform: uppercase; text-decoration: none; perspective: 300px;
 }
-.masthead__nav a:hover { opacity: 1; }
+/* 3D roll: the label is the front of a cube, its copy the bottom face */
+.flip {
+  position: relative; display: inline-block; height: 1.4em; line-height: 1.4em;
+  transform-style: preserve-3d; transform-origin: 50% 50% -0.7em;
+  transition: transform 0.5s var(--ease-out);
+}
+.flip::after {
+  content: attr(data-text); position: absolute; left: 0; top: 100%; color: var(--board);
+  transform-origin: top; transform: rotateX(-90deg); backface-visibility: hidden;
+}
+.masthead__nav a:hover .flip, .masthead__nav a:focus-visible .flip { transform: rotateX(90deg); }
+
+.masthead__cta {
+  display: inline-grid; min-width: 124px; height: 40px; perspective: 500px; text-decoration: none;
+  font-family: var(--f-board); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase;
+}
+.masthead__cta-face {
+  grid-area: 1 / 1; display: grid; place-items: center; padding: 0 18px; border-radius: 2px;
+  background: var(--board); color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--board), inset 0 0 0 3px var(--ink);
+  backface-visibility: hidden; transition: transform 0.6s var(--ease-out);
+}
+.masthead__cta-face i { font-style: normal; }
+.masthead__cta-face--back { background: var(--maroon); color: var(--paper-on-dark); box-shadow: inset 0 0 0 1px var(--brass); transform: rotateX(180deg); }
+.masthead__cta:hover .masthead__cta-face, .masthead__cta:focus-visible .masthead__cta-face { transform: rotateX(-180deg); }
+.masthead__cta:hover .masthead__cta-face--back, .masthead__cta:focus-visible .masthead__cta-face--back { transform: rotateX(0deg); }
+@media (prefers-reduced-motion: reduce) {
+  .flip, .emblem, .masthead__cta-face { transition: none; }
+}
+
 .masthead__menu { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; }
 .masthead__menu-bars, .masthead__menu-bars::before {
   display: block; width: 22px; height: 1px; background: currentColor; position: relative;
@@ -39,9 +98,15 @@
 .mobile-menu nav { display: flex; flex-direction: column; gap: 18px; }
 .mobile-menu a { font-family: var(--f-display); font-size: 2.5rem; text-decoration: none; }
 
-@media (max-width: 899px) {
-  .masthead__nav, .masthead__cta, .masthead__est { display: none; }
+@media (max-width: 1099px) {
+  .masthead__nav, .masthead__cta { display: none; }
   .masthead__menu { display: inline-flex; }
+}
+@media (max-width: 599px) {
+  .masthead__rail span:not(.masthead__rail-hi) { display: none; }
+  .masthead__est { display: none; }
+  .emblem { width: 38px; height: 38px; }
+  .emblem__inner { width: 30px; height: 30px; font-size: 0.7rem; }
 }
 
 /* ═══════════ Station board ═══════════
@@ -84,6 +149,8 @@
 .ph-box.has-img { background: color-mix(in srgb, var(--fg) 10%, var(--bg)); border-color: transparent; }
 /* Archival print feel: a light warm tone and a soft vignette, like a mounted photograph */
 .ph-box.has-img img, .ph-zoom { filter: sepia(0.22) saturate(0.9) contrast(1.03); }
+.ph-box.ph-box--contain { background: #fbf8f1; }
+.ph-box.ph-box--contain img { object-fit: contain; padding: 10%; filter: none; }
 .ph-box.has-img::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   box-shadow: inset 0 0 70px rgba(40, 26, 12, 0.28);
@@ -204,6 +271,7 @@
 }
 .no-js .ticket { display: none; }
 .ticket.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+.ticket.is-visible.is-away { opacity: 0; transform: translateY(40px); pointer-events: none; }
 .ticket__card {
   display: block; width: 100%; aspect-ratio: 57 / 30; position: relative;
   transform-style: preserve-3d; transition: transform 0.9s var(--ease-out);
@@ -256,3 +324,21 @@
 .ticket__menu a:hover, .ticket__menu a:focus-visible { background: rgba(239, 230, 210, 0.08); }
 .ticket__menu a span { font-family: var(--f-mono); color: var(--brass); font-size: 0.75rem; padding-top: 2px; }
 .ticket__menu a[aria-current="true"] { color: var(--board); }
+
+/* ═══════════ Cube-roll headings (scroll-scrubbed, see scroll/reveals.js) ═══════════ */
+.cube-title { perspective: 900px; }
+.cube-title .cube-word { backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform; }
+
+/* Current page in the nav */
+.masthead__nav a[aria-current="page"] { color: var(--board); }
+.masthead__nav a[aria-current="page"] .flip { box-shadow: 0 2px 0 -1px var(--board); }
+.masthead--inner .masthead__bar { background: linear-gradient(rgba(20, 13, 8, 0.85), rgba(20, 13, 8, 0.15)); }
+
+/* Social links waiting for their URL */
+.social a[aria-disabled] { cursor: default; opacity: 0.55; }
+.social a[aria-disabled]:hover svg { background: none; color: inherit; border-color: currentColor; }
+
+/* Video blocks (news, chronicles) */
+.media-video { width: 100%; display: block; background: #000; aspect-ratio: 16 / 9; }
+.media-embed { position: relative; aspect-ratio: 16 / 9; background: #000; }
+.media-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }

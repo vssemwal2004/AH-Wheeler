@@ -1,45 +1,65 @@
-# A.H. Wheeler — "Between Stations"
+# A.H. Wheeler: website + master admin
 
-Heritage landing page. The page is one train journey: the stall shutter opens at dawn, the
-history passes through a carriage window, and the shutter comes down at night.
+A heritage website for A.H. Wheeler & Co. with an admin dashboard that controls every
+page's text and images, news, milestones, the archive and visitor submissions.
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # production build in dist/
+cp .env.example .env   # then set ADMIN_EMAIL, ADMIN_PASSWORD, SESSION_SECRET
+npm run dev            # site http://localhost:5173/AH-Wheeler/  ·  API http://localhost:5174
 ```
 
-Stack: Vite · vanilla JS · GSAP (ScrollTrigger, SplitText) · Lenis.
+Admin: `http://localhost:5173/AH-Wheeler/admin.html`, signing in with the email and password from `.env`.
 
-## Where things live
-| What | Where |
-|---|---|
-| Colours, type, spacing | `src/styles/tokens.css` |
-| Chapter markup | `index.html` (one `<section class="chapter">` per chapter) |
-| Timeline, books, stations, memories, departures | `src/data/*.json` |
-| Chapter behaviour | `src/chapters/*.js` |
-| Shutter, ticket, split-flap, loupe, placeholders | `src/components/*.js` |
+**Production (one server for site + API + uploads):**
+
+```bash
+npm run build && npm start   # http://localhost:5174/AH-Wheeler/
+```
+
+Stack: Vite · vanilla JS · GSAP (ScrollTrigger, SplitText) · Lenis · Node/Express · sharp.
+
+## Pages (from the site map)
+| Page | File | Content from admin |
+|---|---|---|
+| Home: stall hero, History & Legacy (3D cube), Milestones train, footer | `index.html` | Home sections, Milestones, Site-wide |
+| About Us, with Issues & CSR detail views (`?view=issues`, `?view=csr`) | `about.html` | About Us |
+| History & Legacy | `history.html` | History & Legacy page |
+| Timeline & Milestones (expandable cards, era filter) | `timeline.html` | Milestones |
+| Chronicles: photos, videos, testimonies, letters (`?kind=…`) | `chronicles.html` | Chronicles |
+| News (searchable, filter by type) and single stories (`story.html?s=slug`) | `news.html`, `story.html` | News |
+| Share Your Story form | `share.html` | Submissions |
+| Master admin | `admin.html` | |
+
+## How content works
+- **`shared/schema.js`** is the content model: every page → section → fields + image slots,
+  their default text, and per-section upload limits. The admin forms are generated from it,
+  so adding a field there adds it to the dashboard.
+- **Server** (`server/`): content lives in `server/storage/db.json`, and uploads in
+  `server/storage/uploads/`. The first run seeds the database from the schema and imports the
+  site's existing images into the media library.
+- **Images** are converted to WebP, resized and compressed to each section's target size (KB).
+  No single image may be over **10 MB**, a cap the server enforces whatever Settings says.
+  Videos are stored as uploaded (limit `VIDEO_MAX_MB`, default 50); long films are better as
+  YouTube links.
+- **News and rich-text fields** accept headings, links, images, YouTube/Vimeo embeds and raw
+  HTML. The server sanitises all HTML (scripts, styles and event handlers are removed).
+- **Visitor submissions** stay private (`server/storage/private/`) until approved. Approving one
+  creates a *draft* Chronicles entry.
+- If the API can't be reached (e.g. the GitHub Pages build), the public pages fall back to the
+  built-in default content. The admin and the Share Your Story form need the server.
+
+## Security notes
+- Master admin credentials come only from `.env` (which git ignores). Change the default
+  password and set a long random `SESSION_SECRET` before deploying.
+- Sessions use HttpOnly, SameSite=Strict signed cookies (8 hours). Admin writes require an
+  `X-AHW` header (CSRF guard). Five failed logins lock an IP for 15 minutes.
+- Behind a hosting proxy, set `TRUST_PROXY=1`. Serve over HTTPS in production.
 
 ## Before launch
-1. **Images.** Every image slot (`HERO-01`, `ORIGIN-01`…) is mapped in `src/data/images.json`
-   to a file in `public/images/` with its caption, credit and source. The current set is
-   licensed archival material from Wikimedia Commons, mostly public domain (1853–1945 engravings,
-   photographs, postcards and the 1893 railway map). Only the 1888–1890 Indian Railway Library
-   covers, the 1903 A.H.W. card and the 2023 Prayag Junction stall ("Today") are genuinely
-   Wheeler-related. The rest is period railway imagery, not Wheeler's own. CC BY-SA images
-   must keep their credit, which the page shows in captions and in the footer list. To use
-   company archive photos, replace a file and edit its entry. A slot missing from
-   `images.json` falls back to a labelled placeholder.
-2. **Facts.** Text with a dotted brass underline is unverified (founder roles, dates, stations).
-   Check each against company records. Then remove `data-draft` from `<html>`.
-3. **Samples.** Memory cards and the T. K. Banerjee quote are placeholders and must be replaced
-   with real, sourced content.
-4. **Logo.** Swap the typographic wordmark in the masthead for the official logo SVG.
-5. **Station-board yellow** (`--board`) is approximate. Sample it from real board photographs.
-6. **Hindi lines** on the boards should be checked by a native reader.
-
-## Accessibility
-- `prefers-reduced-motion` turns off Lenis, pins and scrubs. The shutter starts open and
-  the timeline stacks vertically.
-- Without JS, the static chapters stay readable. The JSON-driven lists (timeline, shelf, map,
-  memories, departures) need JS.
+1. Real contact details and social URLs: Admin › Site-wide.
+2. Text the deck doesn't provide yet (About Us, Issues, CSR, seven milestone descriptions)
+   shows "To be added" or is empty. It must come from the company, not be written up.
+3. Check dates against company records (e.g. T.K. Banerjee: joined 1899, partner 1922).
+4. Replace `hist-stall.jpg` (it carries a fotor watermark) and the low-resolution 1961 photo.
+5. Back up `server/storage/` regularly; it is the whole site's content.

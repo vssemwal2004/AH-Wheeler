@@ -239,5 +239,118 @@
     "credit": "The Illustrated London News from a sketch by G.K. Ingelow, Esq. · Public domain · Wikimedia Commons",
     "source": "https://commons.wikimedia.org/wiki/File:Embankment_for_the_Calcutta_Railway,_Behind_the_Town_of_Serampore.jpg",
     "licenceUrl": ""
+  },
+  "HIST-STALL": {
+    "src": "/AH-Wheeler/images/hist-stall.jpg",
+    "caption": "An A.H. Wheeler stall, moving through the ages",
+    "credit": "A.H. Wheeler & Co. archive",
+    "source": "",
+    "licenceUrl": "",
+    "archive": true
+  },
+  "HIST-FAMILY": {
+    "src": "/AH-Wheeler/images/hist-family.jpg",
+    "caption": "The Banerjee family legacy",
+    "credit": "A.H. Wheeler & Co. archive",
+    "source": "",
+    "licenceUrl": "",
+    "archive": true
+  },
+  "HIST-SHASTRI": {
+    "src": "/AH-Wheeler/images/hist-shastri.jpg",
+    "caption": "Hon. Lal Bahadur Shastri visiting A.H. Wheeler",
+    "credit": "A.H. Wheeler & Co. archive",
+    "source": "",
+    "licenceUrl": "",
+    "archive": true
+  },
+  "HIST-NETWORK": {
+    "src": "/AH-Wheeler/images/hist-network.jpg",
+    "caption": "The Wheeler bookstall network, mapped across India",
+    "credit": "A.H. Wheeler & Co. archive",
+    "source": "",
+    "licenceUrl": "",
+    "archive": true
+  },
+  "MS-1877": {
+    "src": "/AH-Wheeler/images/ms-1877.jpg",
+    "caption": "Émile Edward Moreau",
+    "credit": "A.H. Wheeler & Co. archive",
+    "source": "",
+    "licenceUrl": "",
+    "archive": true
+  },
+  "MS-1922": {
+    "src": "/AH-Wheeler/images/ms-1922.jpg",
+    "caption": "T.K. Banerjee",
+    "credit": "A.H. Wheeler & Co. archive",
+    "source": "",
+    "licenceUrl": "",
+    "archive": true
+  },
+  "MS-1950": {
+    "src": "/AH-Wheeler/images/ms-1950.jpg",
+    "caption": "Wheeler’s beginning: the table stalls",
+    "credit": "A.H. Wheeler & Co. archive",
+    "source": "",
+    "licenceUrl": "",
+    "archive": true
+  },
+  "MS-1961": {
+    "src": "/AH-Wheeler/images/ms-1961.jpg",
+    "caption": "An A.H. Wheeler stall on the platform",
+    "credit": "A.H. Wheeler & Co. archive",
+    "source": "",
+    "licenceUrl": "",
+    "archive": true
+  },
+  "MS-1993": {
+    "src": "/AH-Wheeler/images/ms-1993.jpg",
+    "caption": "The A.H. Wheeler family and staff",
+    "credit": "A.H. Wheeler & Co. archive",
+    "source": "",
+    "licenceUrl": "",
+    "archive": true
+  },
+  "MS-2004": {
+    "src": "/AH-Wheeler/images/ms-2004.jpg",
+    "caption": "A.H. Wheeler & Co. Pvt. Ltd. bookstall",
+    "credit": "A.H. Wheeler & Co. archive",
+    "source": "",
+    "licenceUrl": "",
+    "archive": true
+  },
+  "MS-2017": {
+    "src": "/AH-Wheeler/images/ms-2017.jpg",
+    "caption": "A reinvented A.H. Wheeler stall",
+    "credit": "A.H. Wheeler & Co. archive",
+    "source": "",
+    "licenceUrl": "",
+    "archive": true
+  },
+  "MS-2026A": {
+    "src": "/AH-Wheeler/images/ms-2026-stalls.jpg",
+    "caption": "An A.H. Wheeler bookstall, Mumbai",
+    "credit": "A.H. Wheeler & Co. archive",
+    "source": "",
+    "licenceUrl": "",
+    "archive": true
+  },
+  "MS-2026B": {
+    "src": "/AH-Wheeler/images/ms-2026-group.jpg",
+    "caption": "Wheelers: new ventures and the A.H. Group",
+    "credit": "A.H. Wheeler & Co. archive",
+    "source": "",
+    "licenceUrl": "",
+    "archive": true
+  },
+  "MS-2027": {
+    "src": "/AH-Wheeler/images/logo-wheeler.jpg",
+    "caption": "Wheeler · Estd. 1877",
+    "credit": "A.H. Wheeler & Co. archive",
+    "source": "",
+    "licenceUrl": "",
+    "archive": true,
+    "fit": "contain"
   }
 }
