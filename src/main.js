@@ -10,6 +10,7 @@ import './styles/chapters/hero.css';
 import './styles/chapters/history.css';
 import './styles/chapters/timeline.css';
 import './styles/chapters/footer.css';
+import './styles/mobile.css';
 
 import { bootPage } from './lib/boot.js';
 import { initTicket } from './components/ticket.js';

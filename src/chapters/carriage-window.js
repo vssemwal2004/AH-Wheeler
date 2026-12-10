@@ -115,17 +115,39 @@ export function initCarriageWindow(data, { reduce, lenis }) {
     return () => { section.classList.remove('timeline--horizontal'); gsap.set(track, { x: 0 }); };
   });
 
+  // Phones: the same carriage window, swiped instead of scrolled. The track is a
+  // snap-scrolling row; the scenery layers, the route line and the split-flap year follow it.
   mm.add('(max-width: 899px)', () => {
-    gsap.fromTo(track, { '--draw': 0 }, {
-      '--draw': 1, ease: 'none',
-      scrollTrigger: { trigger: track, start: 'top 75%', end: 'bottom 75%', scrub: true },
+    section.classList.add('timeline--swipe');
+    let frame = 0;
+    const sync = () => {
+      frame = 0;
+      const w = track.clientWidth || 1;
+      const x = track.scrollLeft;
+      const p = n > 1 ? Math.min(1, x / (w * (n - 1))) : 1;
+      far.style.backgroundPosition = `0px 0px, ${-x * 0.3}px 0px`;
+      near.style.backgroundPosition = `0px 0px, ${-x * 1.4}px 0px`;
+      gsap.set(line, { scaleX: p });
+      setActive(Math.min(n - 1, Math.max(0, Math.round(x / w))));
+    };
+    const onScroll = () => { frame ||= requestAnimationFrame(sync); };
+    track.addEventListener('scroll', onScroll, { passive: true });
+    sync();
+
+    const goTo = (i) => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+    const onDot = (e) => { const d = e.target.closest('.route__dot'); if (d) goTo(dots.indexOf(d)); };
+    dotsWrap.addEventListener('click', onDot);
+
+    gsap.from(glass, {
+      y: 40, opacity: 0, rotationX: -10, transformPerspective: 900, transformOrigin: '50% 0%', duration: 1.1, ease: 'expo.out',
+      scrollTrigger: { trigger: glass, start: 'top 88%', once: true },
     });
-    gsap.utils.toArray(track.children).forEach((stop, i) => {
-      gsap.from(stop, {
-        y: 40, opacity: 0, duration: 1, ease: 'expo.out',
-        scrollTrigger: { trigger: stop, start: 'top 88%', once: true, onEnter: () => setActive(i) },
-      });
-    });
-    dots.forEach((d, i) => d.addEventListener('click', () => track.children[i].scrollIntoView({ behavior: 'smooth', block: 'center' })));
+
+    return () => {
+      section.classList.remove('timeline--swipe');
+      track.removeEventListener('scroll', onScroll);
+      dotsWrap.removeEventListener('click', onDot);
+      far.style.backgroundPosition = near.style.backgroundPosition = '';
+    };
   });
 }

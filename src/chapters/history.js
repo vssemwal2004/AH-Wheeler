@@ -199,7 +199,101 @@ export function initHistory(data, { reduce, lenis }) {
     };
   });
 
-  mm.add('(max-width: 999px), (max-height: 599px)', () => {
+  // Phones and tablets: the chapters become app tabs. One chapter shows at a time and
+  // changing chapter (tap a tab, swipe, or prev/next) turns the cube about its vertical axis.
+  mm.add('(max-width: 999px)', () => {
+    wrap.classList.add('hcube--tabs');
+    const tabs = section.querySelector('.hcube__rail');
+    const pager = document.createElement('div');
+    pager.className = 'hcube__pager';
+    pager.innerHTML = `
+      <button type="button" class="hcube__nav" data-dir="-1" aria-label="Previous chapter">←</button>
+      <span class="hcube__count" aria-live="polite"></span>
+      <button type="button" class="hcube__nav" data-dir="1" aria-label="Next chapter">→</button>`;
+    stage.after(pager);
+    const count = pager.querySelector('.hcube__count');
+    const [prevBtn, nextBtn] = pager.querySelectorAll('button');
+    let cur = 0;
+    let busy = false;
+
+    const show = (i) => {
+      faces.forEach((f, j) => { f.classList.toggle('is-off', j !== i); f.inert = j !== i; });
+      setActive(i);
+      stops.forEach((s, j) => s.setAttribute('aria-selected', String(j === i)));
+      stops[i].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      count.textContent = `Chapter ${ROMAN[i]} of ${ROMAN[n - 1]}`;
+      prevBtn.disabled = i === 0;
+      nextBtn.disabled = i === n - 1;
+    };
+    stops.forEach((s) => s.setAttribute('role', 'tab'));
+    tabs.setAttribute('role', 'tablist');
+    show(0);
+
+    const go = (to) => {
+      if (busy || to === cur || to < 0 || to >= n) return;
+      const dir = to > cur ? 1 : -1;
+      const from = faces[cur];
+      const next = faces[to];
+      cur = to;
+      // bring the chapter's top into view under the sticky tabs
+      const top = wrap.getBoundingClientRect().top;
+      if (top < 0) lenis ? lenis.scrollTo(wrap, { offset: -64, duration: 0.6 }) : wrap.scrollIntoView({ behavior: 'smooth' });
+      busy = true;
+      next.classList.remove('is-off');
+      from.classList.add('is-leaving');
+      show(to);
+      from.classList.remove('is-off'); // keep it visible while it turns away
+      gsap.timeline({
+        defaults: { duration: 0.75, ease: 'power3.inOut' },
+        onComplete: () => {
+          from.classList.remove('is-leaving');
+          from.classList.add('is-off');
+          gsap.set([from, next], { clearProps: 'transform,transformOrigin,opacity' });
+          from.style.removeProperty('--shade'); next.style.removeProperty('--shade');
+          busy = false;
+        },
+      })
+        .fromTo(from, { rotationY: 0, transformOrigin: dir > 0 ? '0% 50%' : '100% 50%', '--shade': 0 },
+          { rotationY: 90 * dir, '--shade': 0.7 }, 0)
+        .fromTo(next, { rotationY: -90 * dir, transformOrigin: dir > 0 ? '100% 50%' : '0% 50%', '--shade': 0.7 },
+          { rotationY: 0, '--shade': 0 }, 0)
+        .fromTo(stage, { scale: 1 }, { scale: 0.94, duration: 0.375, ease: 'sine.out', yoyo: true, repeat: 1 }, 0);
+    };
+
+    const onStop = (e) => go(Number(e.currentTarget.dataset.hcubeStop));
+    const onPager = (e) => { const b = e.target.closest('[data-dir]'); if (b) go(cur + Number(b.dataset.dir)); };
+    stops.forEach((s) => s.addEventListener('click', onStop));
+    pager.addEventListener('click', onPager);
+
+    // swipe left / right on the chapter
+    let sx = 0; let sy = 0;
+    const onStart = (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
+    const onEnd = (e) => {
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) go(cur + (dx < 0 ? 1 : -1));
+    };
+    stage.addEventListener('touchstart', onStart, { passive: true });
+    stage.addEventListener('touchend', onEnd, { passive: true });
+
+    gsap.from(stage, {
+      y: 50, opacity: 0, rotationX: -12, transformPerspective: 900, transformOrigin: '50% 0%', duration: 1.1, ease: 'expo.out',
+      scrollTrigger: { trigger: stage, start: 'top 88%', once: true },
+    });
+
+    return () => {
+      wrap.classList.remove('hcube--tabs');
+      pager.remove();
+      stops.forEach((s) => { s.removeEventListener('click', onStop); s.removeAttribute('role'); s.removeAttribute('aria-selected'); });
+      tabs.removeAttribute('role');
+      stage.removeEventListener('touchstart', onStart);
+      stage.removeEventListener('touchend', onEnd);
+      faces.forEach((f) => { f.classList.remove('is-off', 'is-leaving'); f.inert = false; });
+    };
+  });
+
+  // Wide but short screens: the chapters simply stack
+  mm.add('(min-width: 1000px) and (max-height: 599px)', () => {
     wrap.classList.add('hcube--flat');
     faces.forEach((face) => gsap.from(face, {
       y: 50, opacity: 0, rotationX: -12, transformPerspective: 900, transformOrigin: '50% 0%', duration: 1.1, ease: 'expo.out',

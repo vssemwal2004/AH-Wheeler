@@ -35,9 +35,16 @@ function verify(token) {
 const readCookie = (req) => Object.fromEntries((req.headers.cookie || '').split(';')
   .map((c) => c.trim().split('=')).filter(([k]) => k).map(([k, ...v]) => [k, decodeURIComponent(v.join('='))]))[COOKIE];
 
+// Same-origin hosting (site and API on one domain) uses SameSite=Strict. When the site
+// lives on another domain (CORS_ORIGIN set), the browser only sends the cookie with
+// SameSite=None, which requires Secure (HTTPS). The X-AHW header still guards writes:
+// a custom header forces a CORS preflight that only the allowed origins pass.
+const CROSS_SITE = Boolean(process.env.CORS_ORIGIN);
+
 function setCookie(req, res, value, maxAgeMs) {
-  const secure = req.secure || process.env.NODE_ENV === 'production' ? '; Secure' : '';
-  res.setHeader('Set-Cookie', `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${Math.floor(maxAgeMs / 1000)}${secure}`);
+  const secure = CROSS_SITE || req.secure || process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  const sameSite = CROSS_SITE ? 'None' : 'Strict';
+  res.setHeader('Set-Cookie', `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=${sameSite}; Max-Age=${Math.floor(maxAgeMs / 1000)}${secure}`);
 }
 
 // 5 failed attempts per IP → locked for 15 minutes

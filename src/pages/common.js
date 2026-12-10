@@ -7,6 +7,7 @@ import '../styles/components.css';
 import '../styles/chapters/history.css';
 import '../styles/chapters/footer.css';
 import '../styles/pages.css';
+import '../styles/mobile.css';
 import 'lenis/dist/lenis.css';
 
 import gsap from 'gsap';

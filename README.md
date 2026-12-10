@@ -17,6 +17,18 @@ Admin: `http://localhost:5173/AH-Wheeler/admin.html`, signing in with the email 
 npm run build && npm start   # http://localhost:5174/AH-Wheeler/
 ```
 
+No URL is hard-coded: the built site calls `/api` and `/uploads` on its own domain, so it works
+on any host. Set `PORT` (most hosts provide it), `NODE_ENV=production` and `TRUST_PROXY=1` behind a proxy.
+
+**Site and API on different domains** (e.g. site on GitHub Pages, server on Render), HTTPS only:
+
+```bash
+# server environment
+CORS_ORIGIN=https://<user>.github.io
+# when building the site
+VITE_API_URL=https://<your-api-host> npm run build
+```
+
 Stack: Vite · vanilla JS · GSAP (ScrollTrigger, SplitText) · Lenis · Node/Express · sharp.
 
 ## Pages (from the site map)

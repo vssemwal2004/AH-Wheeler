@@ -5,6 +5,7 @@
 
 import './admin.css';
 import { api, assetUrl, siteUrl } from './api.js';
+import { STATIC } from '../lib/content.js';
 import { PAGES, SECTIONS, COLLECTIONS, NEWS_TYPES, CHRONICLE_KINDS, HARD_MAX_MB } from '../../shared/schema.js';
 import { store, esc, bytes, el, when, toast, confirmBox, pickMedia } from './ui.js';
 import { buildForm } from './form.js';
@@ -17,6 +18,7 @@ const markDirty = () => { dirty = true; };
 
 // ═════════ Boot / auth ═════════
 async function start() {
+  if (STATIC) return staticNotice();
   try {
     me = await api('/auth/me');
     if (!me.signedIn) throw new Error('signed out');
@@ -28,6 +30,20 @@ async function start() {
   }
 }
 const refresh = async () => { store.state = await api('/admin/state'); };
+
+// GitHub Pages build: no server, so there is nothing to sign in to.
+function staticNotice() {
+  app.innerHTML = `
+  <main class="login">
+    <div class="login__card">
+      <span class="login__emblem" aria-hidden="true">AHW</span>
+      <h1>A.H. Wheeler</h1>
+      <p class="login__sub">Master admin</p>
+      <p class="alert">The admin needs the A.H. Wheeler content server, which this static preview does not run. Open the admin on the site deployed with Node (npm run build &amp;&amp; npm start).</p>
+      <a class="login__back" href="${siteUrl()}">← Back to the website</a>
+    </div>
+  </main>`;
+}
 
 function login(message = '') {
   me = null;

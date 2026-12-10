@@ -6,6 +6,8 @@ import { defaultContent, DEFAULT_MILESTONES, DEFAULT_CHRONICLES } from '../../sh
 
 export const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const BASE = import.meta.env.BASE_URL;
+// Static-only build (GitHub Pages): there is no server, so never call /api.
+export const STATIC = import.meta.env.VITE_STATIC === '1' && !API;
 
 export const page = (name) => `${BASE}${name === 'index' ? '' : `${name}.html`}`;
 
@@ -40,6 +42,7 @@ let cache;
 export function loadContent() {
   cache ||= (async () => {
     try {
+      if (STATIC) throw new Error('static build');
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 3500);
       const res = await fetch(`${API}/api/content`, { signal: ctrl.signal });

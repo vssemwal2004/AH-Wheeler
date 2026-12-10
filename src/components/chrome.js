@@ -46,13 +46,58 @@ export function renderHeader(active) {
       </button>
     </div>
   </header>
+  ${renderTabbar(active)}
   <div class="mobile-menu" id="mobile-menu" hidden data-mobile-menu>
-    <nav aria-label="Mobile">
-      <a href="${page('index')}">Home</a>
-      ${NAV.map((n) => `<a href="${page(n.id)}">${n.id === 'history' ? 'History &amp; Legacy' : n.label}</a>`).join('')}
-      <a href="${page('share')}">Share Your Story</a>
-    </nav>
+    <div class="sheet__scrim" data-menu-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Menu">
+      <span class="sheet__grip" aria-hidden="true"></span>
+      <div class="sheet__head">
+        <p class="sheet__title">Explore A.H. Wheeler</p>
+        <button type="button" class="sheet__close" data-menu-close aria-label="Close menu">×</button>
+      </div>
+      <nav class="sheet__grid" aria-label="Mobile">
+        ${SHEET.map((s) => `<a class="sheet__tile" href="${page(s.id)}"${s.id === active ? ' aria-current="page"' : ''}>${TAB_ICONS[s.icon]}<span>${s.label}</span></a>`).join('')}
+      </nav>
+      <a class="btn btn--brass sheet__cta" href="${page('share')}">Share your story <span aria-hidden="true">→</span></a>
+    </div>
   </div>`;
+}
+
+// ── Phone app bar: four main destinations plus "More" (opens the sheet above) ──
+const TAB_ICONS = {
+  home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1H15v-6h-6v6H4.5a1 1 0 0 1-1-1z"/></svg>',
+  book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg>',
+  route: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h6.5"/></svg>',
+  news: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.5 9h6M7.5 12.5h6M7.5 16h4"/></svg>',
+  more: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>',
+  about: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg>',
+  archive: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17zM14.5 7.5l2 2"/></svg>',
+};
+const TABS = [
+  { id: 'index', label: 'Home', icon: 'home' },
+  { id: 'history', label: 'History', icon: 'book' },
+  { id: 'timeline', label: 'Timeline', icon: 'route' },
+  { id: 'news', label: 'News', icon: 'news' },
+];
+const SHEET = [
+  { id: 'index', label: 'Home', icon: 'home' },
+  { id: 'about', label: 'About Us', icon: 'about' },
+  { id: 'history', label: 'History & Legacy', icon: 'book' },
+  { id: 'timeline', label: 'Timeline', icon: 'route' },
+  { id: 'chronicles', label: 'Chronicles', icon: 'archive' },
+  { id: 'news', label: 'News', icon: 'news' },
+  { id: 'share', label: 'Share Your Story', icon: 'pen' },
+];
+
+function renderTabbar(active) {
+  const current = active === 'story' ? 'news' : active;
+  const inTabs = TABS.some((t) => t.id === current);
+  return `
+  <nav class="tabbar" aria-label="App">
+    ${TABS.map((t) => `<a class="tabbar__item" href="${page(t.id)}"${t.id === current ? ' aria-current="page"' : ''}>${TAB_ICONS[t.icon]}<span>${t.label}</span></a>`).join('')}
+    <button type="button" class="tabbar__item${inTabs ? '' : ' is-current'}" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>${TAB_ICONS.more}<span>More</span></button>
+  </nav>`;
 }
 
 export function renderFooter(data, { share = true } = {}) {

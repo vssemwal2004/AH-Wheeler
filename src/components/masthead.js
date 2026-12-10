@@ -6,8 +6,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 export function initMasthead({ lenis }) {
   const header = document.querySelector('[data-masthead]');
-  const toggle = header.querySelector('[data-menu-toggle]');
+  const toggles = [...document.querySelectorAll('[data-menu-toggle]')]; // header button + app tab bar "More"
   const menu = document.querySelector('[data-mobile-menu]');
+  let opener = toggles[0];
   const home = document.querySelector('#history');
 
   ScrollTrigger.create({
@@ -20,13 +21,16 @@ export function initMasthead({ lenis }) {
 
   const setOpen = (open) => {
     menu.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
+    toggles.forEach((t) => t.setAttribute('aria-expanded', String(open)));
     document.body.style.overflow = open ? 'hidden' : '';
     open ? lenis?.stop() : lenis?.start();
+    if (open) menu.querySelector('.sheet__tile')?.focus({ preventScroll: true });
   };
-  toggle.addEventListener('click', () => setOpen(menu.hidden));
-  menu.addEventListener('click', (e) => e.target.closest('a') && setOpen(false));
+  toggles.forEach((t) => t.addEventListener('click', () => { opener = t; setOpen(menu.hidden); }));
+  menu.addEventListener('click', (e) => {
+    if (e.target.closest('a, [data-menu-close]')) setOpen(false);
+  });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !menu.hidden) { setOpen(false); toggle.focus(); }
+    if (e.key === 'Escape' && !menu.hidden) { setOpen(false); opener.focus(); }
   });
 }

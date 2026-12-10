@@ -101,21 +101,21 @@
   box-shadow: inset 0 0 0 1px rgba(168, 131, 74, 0.6), inset 0 10px 40px rgba(0, 0, 0, 0.25);
 }
 /* Layers move by background-position (JS), so they never need to be wider than the glass */
-.timeline--horizontal .window__layer { display: block; position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
-.timeline--horizontal .window__layer--far { /* telegraph poles and wires */
+.timeline--horizontal .window__layer, .timeline--swipe .window__layer { display: block; position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
+.timeline--horizontal .window__layer--far, .timeline--swipe .window__layer--far { /* telegraph poles and wires */
   bottom: 0;
   background:
     linear-gradient(to bottom, transparent 14%, rgba(26, 23, 20, 0.14) 14% calc(14% + 1px), transparent calc(14% + 1px) 18%, rgba(26, 23, 20, 0.1) 18% calc(18% + 1px), transparent calc(18% + 1px)),
     repeating-linear-gradient(90deg, transparent 0 260px, rgba(26, 23, 20, 0.1) 260px 263px);
 }
-.timeline--horizontal .window__layer--near { /* platform edge with its painted safety line */
+.timeline--horizontal .window__layer--near, .timeline--swipe .window__layer--near { /* platform edge with its painted safety line */
   top: auto; bottom: 0; height: 11%;
   background:
     linear-gradient(to bottom, rgba(227, 178, 60, 0.85) 0 4px, transparent 4px),
     repeating-linear-gradient(90deg, #5B5247 0 120px, #51493F 120px 122px);
   box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.18);
 }
-.timeline--horizontal .window__reflection {
+.timeline--horizontal .window__reflection, .timeline--swipe .window__reflection {
   display: block; position: absolute; inset: 0; pointer-events: none; z-index: 3;
   background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.1) 38%, transparent 46%, transparent 62%, rgba(255, 255, 255, 0.05) 66%, transparent 70%);
 }
@@ -163,3 +163,42 @@
 @media (prefers-reduced-motion: reduce) {
   .timeline--horizontal .stop__card { transition: none; }
 }
+
+/* ── Home · Milestones: a swipeable carriage window (carriage-window.js) ── */
+.timeline--swipe .window {
+  width: calc(100% - 2 * var(--gutter)); margin: 24px auto 0; padding: 10px; border-radius: 26px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), transparent 40%), linear-gradient(160deg, #2C4B3C, #142519);
+  box-shadow: inset 0 0 0 2px var(--brass), inset 0 0 0 10px rgba(0, 0, 0, 0.2), inset 0 0 0 11px rgba(168, 131, 74, 0.35), 0 30px 60px -30px #000;
+}
+.timeline--swipe .window__glass {
+  position: relative; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(to bottom, #DCD0B5 0%, #D0C3A6 62%, #B8AA8C 100%);
+  box-shadow: inset 0 0 0 1px rgba(168, 131, 74, 0.6), inset 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+.timeline--swipe .window__layer--near { height: 26px; }
+.timeline--swipe .window__track {
+  position: relative; z-index: 2; flex-direction: row; align-items: stretch; gap: 0; padding: 0;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.timeline--swipe .window__track::-webkit-scrollbar { display: none; }
+.timeline--swipe .window__track::before, .timeline--swipe .window__track > .stop::before { display: none; }
+.timeline--swipe .stop { flex: 0 0 100%; display: flex; align-items: flex-start; padding: 14px 14px 40px; scroll-snap-align: center; scroll-snap-stop: always; }
+.timeline--swipe .stop__card { width: 100%; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; padding: 10px 10px 16px; }
+.timeline--swipe .stop__figure { padding: 8px 8px 0; }
+.timeline--swipe .stop__figure .ph-box { aspect-ratio: 16 / 10; }
+.timeline--swipe .stop__text { padding-inline: 4px; }
+.timeline--swipe .stop__year { font-size: 2.6rem; }
+.timeline--swipe .stop__title { font-size: 1.25rem; margin-top: 8px; padding-top: 8px; }
+.timeline--swipe .stop__body { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.92rem; }
+.timeline--swipe .stop__more { margin-top: 12px; font-size: 0.7rem; }
+.timeline--swipe .route { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 18px; margin-top: 18px; }
+.timeline--swipe .route::before {
+  content: 'Swipe the window  →'; grid-column: 1 / -1; order: 3;
+  font-family: var(--f-mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted-on-dark);
+}
+.timeline--swipe .route__flap { font-size: 1.1rem; }
+.timeline--swipe .route__count { font-size: 0.68rem; }
+.timeline--swipe .route__line { height: 24px; }
+.timeline--swipe .route__dot { width: 12px; height: 12px; margin-left: -6px; top: 5px; }
+.timeline--swipe .route__dot span { display: none; }
+

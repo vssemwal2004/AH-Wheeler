@@ -518,3 +518,6 @@
   .stall__lamps i:nth-child(1) { left: 22%; }
   .stall__lamps i:nth-child(2) { left: 78%; }
 }
+
+/* phones: the masthead's brass rail is hidden (mobile.css), so the stall starts higher */
+@media (max-width: 699px) { .stall { padding-top: 66px; } }

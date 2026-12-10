@@ -4,7 +4,7 @@
 
 import { pageHero, main, initPageHero, done } from './common.js';
 import { bootPage } from '../lib/boot.js';
-import { f, esc, paras, API } from '../lib/content.js';
+import { f, esc, paras, API, STATIC } from '../lib/content.js';
 
 const MAX_FILES = 4;
 const IMAGE_MB = 10;
@@ -121,6 +121,7 @@ bootPage('share', (data, ctx) => {
     fd.delete('files');
     files.forEach((file) => fd.append('files', file));
 
+    if (STATIC) return showError('The submission service is not available on this preview. The form works when the site runs with its server.');
     const btn = form.querySelector('[data-submit]');
     btn.disabled = true;
     btn.textContent = 'Sending…';
