@@ -6,7 +6,7 @@
 import './admin.css';
 import { api, assetUrl, siteUrl } from './api.js';
 import { STATIC } from '../lib/content.js';
-import { PAGES, SECTIONS, COLLECTIONS, NEWS_TYPES, CHRONICLE_KINDS, HARD_MAX_MB } from '../../shared/schema.js';
+import { PAGES, SECTIONS, COLLECTIONS, NEWS_TYPES, CHRONICLE_KINDS, CHAPTER_THEMES, HARD_MAX_MB } from '../../shared/schema.js';
 import { store, esc, bytes, el, when, toast, confirmBox, pickMedia } from './ui.js';
 import { buildForm } from './form.js';
 
@@ -87,6 +87,7 @@ const NAV = [
   ['#/', 'Dashboard', '◧'],
   ['pages', 'Pages & sections', '❏'],
   ['#/news', 'News', '✎'],
+  ['#/chapters', 'History chapters', '❖'],
   ['#/milestones', 'Milestones', '◷'],
   ['#/chronicles', 'Chronicles', '▤'],
   ['#/submissions', 'Submissions', '✉'],
@@ -156,7 +157,7 @@ function route() {
   const v = old.cloneNode(false);
   old.replaceWith(v);
   if (a === 'pages') return pageEditor(v, b);
-  if (['news', 'milestones', 'chronicles'].includes(a)) return b ? itemEditor(v, a, b) : collectionList(v, a);
+  if (['news', 'chapters', 'milestones', 'chronicles'].includes(a)) return b ? itemEditor(v, a, b) : collectionList(v, a);
   if (a === 'submissions') return b ? submissionView(v, b) : submissionList(v);
   if (a === 'media') return mediaView(v);
   if (a === 'settings') return settingsView(v);
@@ -197,6 +198,7 @@ function dashboard(v) {
     <div class="stats">
       ${card('#/pages/home', Object.keys(SECTIONS).length, 'Page sections', `${PAGES.length} pages`)}
       ${card('#/news', s.news.length, 'News stories', `${pub(s.news)} published`)}
+      ${card('#/chapters', s.chapters.length, 'History chapters', `${pub(s.chapters)} published`)}
       ${card('#/milestones', s.milestones.length, 'Milestones', `${pub(s.milestones)} published`)}
       ${card('#/chronicles', s.chronicles.length, 'Archive items', `${pub(s.chronicles)} published`)}
       ${card('#/submissions', fresh.length, 'New submissions', `${s.submissions.length} in total`)}
@@ -207,6 +209,7 @@ function dashboard(v) {
         <h2>Quick actions</h2>
         <div class="quick">
           <a class="btn btn--primary" href="#/news/new">+ Add a news story</a>
+          <a class="btn" href="#/chapters/new">+ Add a history chapter</a>
           <a class="btn" href="#/milestones/new">+ Add a milestone</a>
           <a class="btn" href="#/chronicles/new">+ Add to the archive</a>
           <a class="btn btn--ghost" href="#/pages/home">Edit the home page</a>
@@ -279,6 +282,24 @@ const COLL = {
       { key: 'gallery', label: 'Photo gallery', type: 'gallery' },
       { key: 'published', label: 'Published: visible on the website', type: 'checkbox' },
       { key: 'featured', label: 'Feature at the top of the News page', type: 'checkbox' },
+    ],
+  },
+  chapters: {
+    title: 'History chapters', one: 'chapter', ordered: true,
+    sub: 'Add new chapters to the history here. The three original chapters (Origins, The Banerjee Family, In Service of the Nation) stay as they are and are still edited under Pages › Home › History & Legacy and Pages › History & Legacy page. Chapters added here follow them, in this order, as extra faces of the turning cube on the home page and extra sections of the History & Legacy page. The “four generations” face always comes last.',
+    columns: (c) => [`<b>${esc(c.label)}</b><small>${esc(CHAPTER_THEMES[c.theme] || '')} · ${c.images.length} photo${c.images.length === 1 ? '' : 's'}</small>`, esc(c.title)],
+    heads: ['Chapter', 'Heading'],
+    blank: () => ({ label: '', title: '', quote: '', summary: '', body: '', theme: 'paper', images: [], published: true }),
+    view: () => siteUrl('history.html'),
+    fields: [
+      { key: 'label', label: 'Short label (chapter tab and rail on the home page)', required: true, max: 60, placeholder: 'e.g. Publishing & culture' },
+      { key: 'theme', label: 'Look on the home page', type: 'select', options: Object.entries(CHAPTER_THEMES) },
+      { key: 'title', label: 'Heading (also used in the History page index)', required: true, wide: true, max: 200 },
+      { key: 'quote', label: 'Quotation (optional, shown large)', type: 'textarea', rows: 2, max: 400 },
+      { key: 'summary', label: 'Home page text (blank line = new paragraph). Keep it short: it sits on one face of the cube.', type: 'textarea', rows: 6, max: 2000 },
+      { key: 'images', label: 'Photographs (the first one or two appear on the home page; all of them on the History page)', type: 'gallery' },
+      { key: 'body', label: 'Full text for the History & Legacy page', type: 'rich' },
+      { key: 'published', label: 'Published', type: 'checkbox' },
     ],
   },
   milestones: {
@@ -389,7 +410,7 @@ function itemEditor(v, kind, id) {
       const saved = await api(isNew ? `/admin/${kind}` : `/admin/${kind}/${id}`, { method: isNew ? 'POST' : 'PUT', body: val });
       const list = store.state[kind];
       const i = list.findIndex((x) => x.id === saved.id);
-      if (i >= 0) list[i] = saved; else if (kind === 'milestones') list.push(saved); else list.unshift(saved);
+      if (i >= 0) list[i] = saved; else if (kind === 'milestones' || kind === 'chapters') list.push(saved); else list.unshift(saved);
       if (isNew) { dirty = false; location.hash = `#/${kind}/${saved.id}`; }
     }).catch(() => {});
   });

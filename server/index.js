@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { openStore, UPLOADS } from './store.js';
 import { seed } from './seed.js';
+import { migrate } from './migrate.js';
 import { login, logout, me, requireAdmin } from './auth.js';
 import publicRoutes from './routes/public.js';
 import adminRoutes from './routes/admin.js';
@@ -20,6 +21,7 @@ const PORT = Number(process.env.PORT) || 5174;
 const BASE = process.env.BASE || '/AH-Wheeler/';
 
 await openStore(seed);
+await migrate();
 
 const app = express();
 app.disable('x-powered-by');

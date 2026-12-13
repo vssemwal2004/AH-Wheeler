@@ -1,17 +1,26 @@
 // History & Legacy page: chapters (origin & evolution · people & family legacy ·
-// publishing & cultural role), each with text and photographs from the admin,
-// a sticky chapter index, the four generations and a route on to the timeline.
+// publishing & cultural role), then any chapters added under the admin's History chapters,
+// each with text and photographs, a sticky chapter index, the four generations and a route
+// on to the timeline.
 
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { pageHero, gallery, main, initLightbox, initPageHero, done } from './common.js';
 import { bootPage } from '../lib/boot.js';
 import { f, im, esc, pair, page } from '../lib/content.js';
 
-const CHAPTERS = [['history.origins', 'I'], ['history.people', 'II'], ['history.culture', 'III']];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const no = (i) => ROMAN[i] || String(i + 1);
+const slug = (c, i) => `chapter-${i + 1}-${c.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 
 bootPage('history', (data, ctx) => {
   const v = (k) => f(data, k);
   const gens = [1, 2, 3, 4].map((i) => pair(v(`home.history.gen${i}`))).filter(([n]) => n);
+  // the three built-in chapters (Pages › History & Legacy), as before, then the added ones
+  const chapters = [
+    ...['origins', 'people', 'culture'].map((k) => ({ id: k, title: v(`history.${k}.title`), body: v(`history.${k}.body`), images: im(data, `history.${k}`, 'gallery') })),
+    ...(data.chapters || []).map((c, i) => ({ ...c, id: slug(c, i + 3) })),
+  ];
+  const g = chapters.length;
 
   main().innerHTML = `
     ${pageHero({ en: 'HISTORY & LEGACY', hi: 'इतिहास और विरासत', title: v('history.intro.title'), lede: v('history.intro.lede'), image: im(data, 'history.intro', 'cover'), crumbs: [['History & Legacy']] })}
@@ -20,25 +29,26 @@ bootPage('history', (data, ctx) => {
       <div class="container chapters">
         <nav class="chapters__index" aria-label="Chapters">
           <p class="eyebrow">Chapters</p>
-          ${CHAPTERS.map(([id, no]) => `<a href="#${id.split('.')[1]}" data-chapter-link><span>${no}</span>${esc(v(`${id}.title`))}</a>`).join('')}
-          <a href="#generations" data-chapter-link><span>IV</span>Four generations</a>
+          ${chapters.map((c, i) => `<a href="#${c.id}" data-chapter-link><span>${no(i)}</span>${esc(c.title)}</a>`).join('')}
+          ${gens.length ? `<a href="#generations" data-chapter-link><span>${no(g)}</span>Four generations</a>` : ''}
         </nav>
         <div class="chapters__body">
-          ${CHAPTERS.map(([id, no]) => `
-          <article class="chapter-block" id="${id.split('.')[1]}">
-            <p class="history__kicker">Chapter ${no}</p>
-            <h2 class="h2 chapter-block__title">${esc(v(`${id}.title`))}</h2>
-            <div class="prose${no === 'I' ? ' prose--lead' : ''}">${v(`${id}.body`)}</div>
-            ${gallery(im(data, id, 'gallery'))}
+          ${chapters.map((c, i) => `
+          <article class="chapter-block" id="${c.id}">
+            <p class="history__kicker">Chapter ${no(i)}</p>
+            <h2 class="h2 chapter-block__title">${esc(c.title)}</h2>
+            ${c.quote ? `<blockquote class="chapter-block__quote">“${esc(c.quote)}”</blockquote>` : ''}
+            <div class="prose${i === 0 ? ' prose--lead' : ''}">${c.body || ''}</div>
+            ${gallery(c.images)}
           </article>`).join('')}
 
-          <article class="chapter-block" id="generations">
-            <p class="history__kicker">Chapter IV</p>
+          ${gens.length ? `<article class="chapter-block" id="generations">
+            <p class="history__kicker">Chapter ${no(g)}</p>
             <h2 class="h2 chapter-block__title">Four generations, one name</h2>
             <ol class="gens gens--page" role="list">
               ${gens.map(([names, note], i) => `<li class="gen" data-tilt-in><span class="gen__no">${['I', 'II', 'III', 'IV'][i]}</span><span class="gen__names">${esc(names)}</span><span class="gen__note">${esc(note)}</span></li>`).join('')}
             </ol>
-          </article>
+          </article>` : ''}
         </div>
       </div>
     </section>

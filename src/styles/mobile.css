@@ -67,7 +67,7 @@
 .hcube--tabs { margin-top: 28px; }
 .hcube--tabs .hcube__frame { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .hcube--tabs .hcube__rail {
-  position: sticky; top: 56px; z-index: 6; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  position: sticky; top: calc(var(--masthead-hc, var(--masthead-h, 56px)) + 4px); z-index: 6; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
   margin-inline: calc(-1 * var(--gutter)); padding: 10px var(--gutter);
   background: color-mix(in srgb, var(--bg, var(--paper)) 92%, transparent);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
@@ -96,10 +96,6 @@
 /* ═══════════ Phones ═══════════ */
 @media (max-width: 699px) {
   :root { --section-y: 64px; }
-
-  /* compact top bar: the brass rail steps aside */
-  .masthead__rail { display: none; }
-  .masthead__bar { padding-block: 10px; }
 
   /* footer steps: a swipeable row */
   .share__steps {

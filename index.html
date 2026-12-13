@@ -38,101 +38,96 @@
 
   <main id="main">
 
-    <!-- ═════════ Chapter 0 · The Glass Almirah (Hero) ═════════
-         A teak bookstall almirah in 3D. Scroll opens the glass doors, a random drawer
-         slides out and three books come out one after another. Spines are clickable. -->
+    <!-- ═════════ Chapter 0 · The Wheeler Stall (Hero) ═════════
+         A platform bookstall built after the real A.H. Wheeler kiosks. The site header is its
+         signboard; below it a backlit band of India's landmarks (admin › Home › Hero › Famous
+         places), glass windows stocked with magazines and cloth-bound books, and the teak
+         counter with the headline. Scrolling swings the glass open like an almirah, moves into
+         the stall and the archive photographs (admin › Home › Hero › Photo reel) come out. -->
     <section class="chapter hero theme-dark" id="hero" data-chapter="The Stall">
       <div class="hero__stage" data-hero-stage>
-        <!-- The whole screen is one platform bookstall: signboard, lamps, racks, almirah, counter -->
-        <div class="stall">
-          <div class="stall__fascia" data-stall-fascia>
-            <div class="stall__clock" aria-hidden="true">
-              <span class="stall__clock-face" data-station-clock>
-                <i class="stall__hand stall__hand--h"></i><i class="stall__hand stall__hand--m"></i><b></b>
-              </span>
-            </div>
-            <div class="stall__board">
-              <span class="stall__board-hi" lang="hi">ए. एच. व्हीलर एंड कंपनी</span>
-              <span class="stall__board-name">A. H. Wheeler &amp; Co.</span>
-              <span class="stall__board-trade">Booksellers · Newsagents · Railway Bookstalls</span>
-            </div>
-            <div class="stall__platform board board--small" aria-hidden="true">
-              <span class="board__hi" lang="hi">प्लेटफ़ॉर्म १</span><span class="board__en">PLATFORM 1</span>
-            </div>
-          </div>
-          <div class="stall__valance" aria-hidden="true"></div>
-          <div class="stall__body">
-            <div class="stall__lamps" aria-hidden="true" data-lamps><i></i><i></i><i></i><i></i></div>
-            <div class="rack rack--l" data-rack aria-hidden="true"></div>
-            <div class="hero__almirah" data-almirah-wrap>
-            <div class="almirah-fit" data-almirah-fit>
-              <div class="almirah-tilt" data-almirah-tilt>
-                <div class="almirah" data-almirah>
-                  <div class="almirah__crest">
-                    <span class="almirah__crest-top" aria-hidden="true"></span>
-                    <span class="almirah__sign">
-                      <span class="almirah__sign-name">Indian Railway Library</span>
-                      <span class="almirah__sign-sub">No. 1 · <span lang="hi">रेलवे लाइब्रेरी</span></span>
-                    </span>
-                  </div>
-                  <span class="almirah__side almirah__side--l" aria-hidden="true"></span>
-                  <span class="almirah__side almirah__side--r" aria-hidden="true"></span>
+        <!-- the station around the stall, out of focus -->
+        <div class="platform" data-platform aria-hidden="true"><span class="platform__floor"></span></div>
 
-                  <div class="almirah__case">
-                    <div class="almirah__interior">
-                      <span class="almirah__back" aria-hidden="true"></span>
-                      <span class="almirah__wall almirah__wall--l" aria-hidden="true"></span>
-                      <span class="almirah__wall almirah__wall--r" aria-hidden="true"></span>
-                      <span class="almirah__wall almirah__wall--t" aria-hidden="true"></span>
-                      <ul class="almirah__row" data-shelf-row aria-label="Top shelf"></ul>
-                      <ul class="almirah__row" data-shelf-row aria-label="Middle shelf"></ul>
-                      <ul class="almirah__row" data-shelf-row aria-label="Bottom shelf"></ul>
-                    </div>
-                    <span class="door door--l" data-door aria-hidden="true">
-                      <span class="door__leaf"><span class="door__glass"><i class="door__glare"></i></span><span class="door__knob"></span></span>
-                    </span>
-                    <span class="door door--r" data-door aria-hidden="true">
-                      <span class="door__leaf"><span class="door__glass"><i class="door__glare"></i></span><span class="door__knob"></span></span>
-                    </span>
-                  </div>
-
-                  <div class="almirah__drawers" data-drawers></div>
-                  <span class="almirah__plinth" aria-hidden="true"></span>
-                  <div class="almirah__books" data-almirah-books aria-hidden="true"></div>
+        <div class="kiosk-fit" data-kiosk-fit>
+          <div class="kiosk" data-kiosk>
+            <!-- Left wing: one landmark, one window -->
+            <div class="kface kface--wing kface--l" aria-hidden="true">
+              <div class="kband" data-places="1"></div>
+              <span class="kface__led"></span>
+              <div class="kwins">
+                <div class="bay">
+                  <div class="bay__strip"><div class="bay__stock" data-stock="strip"></div><span class="bay__dim"></span><span class="pane"></span></div>
+                  <div class="bay__main"><div class="bay__stock" data-stock="main"></div><span class="bay__dim"></span><span class="pane"></span></div>
                 </div>
               </div>
+              <div class="kcounter"><span class="plaque"></span></div>
             </div>
-            </div>
-            <div class="rack rack--r" data-rack aria-hidden="true"></div>
-          </div>
 
-          <div class="stall__counter">
-            <div class="stall__counter-front">
-              <div class="hero__copy">
-                <p class="eyebrow" data-hero-eyebrow data-c="home.hero.eyebrow">Railway Bookstalls · Since 1877</p>
-                <h1 class="hero__title" data-hero-title data-c="home.hero.title" data-c-nbsp>India Read Between&nbsp;Stations.</h1>
-              </div>
-              <div class="hero__side">
-                <p class="hero__sub" data-hero-sub data-c="home.hero.sub">Every platform had a glass almirah with a book waiting inside. Open the doors and pick one for the journey.</p>
-                <div class="hero__actions" data-hero-actions>
-                  <a class="btn btn--brass" href="#history">Our Story</a>
-                  <a class="btn btn--ghost" href="#milestones">150 Years of Milestones</a>
+            <!-- Front: three landmarks, two glass almirahs that open, the counter -->
+            <div class="kface kface--front">
+              <div class="kband" data-places="3"></div>
+              <span class="kface__led" aria-hidden="true"></span>
+              <div class="kwins" data-zoom-to aria-hidden="true">
+                <div class="bay">
+                  <div class="bay__strip"><div class="bay__stock" data-stock="strip"></div><span class="bay__dim"></span><span class="pane"></span></div>
+                  <div class="bay__main">
+                    <div class="bay__stock" data-stock="main"></div><span class="bay__dim"></span>
+                    <span class="leaf leaf--l" data-leaf><span class="leaf__glass"><i class="leaf__glare"></i></span><span class="leaf__frame"></span><i class="leaf__pull"></i></span>
+                    <span class="leaf leaf--r" data-leaf><span class="leaf__glass"><i class="leaf__glare"></i></span><span class="leaf__frame"></span><i class="leaf__pull"></i></span>
+                  </div>
                 </div>
-                <p class="hero__cue" data-hero-cue data-c="home.hero.cue">Scroll to open the almirah</p>
+                <div class="bay">
+                  <div class="bay__strip"><div class="bay__stock" data-stock="strip"></div><span class="bay__dim"></span><span class="pane"></span></div>
+                  <div class="bay__main">
+                    <div class="bay__stock" data-stock="main"></div><span class="bay__dim"></span>
+                    <span class="leaf leaf--l" data-leaf><span class="leaf__glass"><i class="leaf__glare"></i></span><span class="leaf__frame"></span><i class="leaf__pull"></i></span>
+                    <span class="leaf leaf--r" data-leaf><span class="leaf__glass"><i class="leaf__glare"></i></span><span class="leaf__frame"></span><i class="leaf__pull"></i></span>
+                  </div>
+                </div>
               </div>
+              <div class="kcounter kcounter--front">
+                <p class="hero__cue" data-hero-cue><span data-c="home.hero.cue">Scroll to open the stall</span></p>
+                <div class="hero__copy">
+                  <p class="eyebrow" data-hero-eyebrow data-c="home.hero.eyebrow">Railway Bookstalls · Since 1877</p>
+                  <h1 class="hero__title" data-hero-title data-c="home.hero.title" data-c-nbsp>India Read Between&nbsp;Stations.</h1>
+                </div>
+                <div class="hero__side">
+                  <p class="hero__sub" data-hero-sub data-c="home.hero.sub">Every platform had a Wheeler stall. Open its glass and a century and a half of the journey comes out.</p>
+                  <div class="hero__actions" data-hero-actions>
+                    <a class="btn btn--brass" href="#history">Our Story</a>
+                    <a class="btn btn--ghost" href="#milestones">150 Years of Milestones</a>
+                  </div>
+                </div>
+                <details class="hero__credits" data-hero-credits>
+                  <summary>Photo credits</summary>
+                  <ul data-credits-list>
+                    <li data-credit-fixed><b>Station platform (background)</b>: <a href="https://commons.wikimedia.org/wiki/File:Sealdah_railway_station_platform,_Main_building_06.jpg" target="_blank" rel="noopener">Pinakpani · CC BY-SA 4.0 · via Wikimedia Commons</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+
+            <!-- Right wing: one landmark, one window -->
+            <div class="kface kface--wing kface--r" aria-hidden="true">
+              <div class="kband" data-places="1"></div>
+              <span class="kface__led"></span>
+              <div class="kwins">
+                <div class="bay">
+                  <div class="bay__strip"><div class="bay__stock" data-stock="strip"></div><span class="bay__dim"></span><span class="pane"></span></div>
+                  <div class="bay__main"><div class="bay__stock" data-stock="main"></div><span class="bay__dim"></span><span class="pane"></span></div>
+                </div>
+              </div>
+              <div class="kcounter"><span class="plaque"></span></div>
             </div>
           </div>
         </div>
+        <div class="hero__shade" data-hero-shade aria-hidden="true"></div>
 
-        <div class="hero__card" data-hero-card role="dialog" aria-modal="false" aria-labelledby="hero-card-title" hidden>
-          <span class="hero__card-hole" aria-hidden="true"></span>
-          <p class="hero__card-series" data-card-series></p>
-          <h2 class="hero__card-title" id="hero-card-title" data-card-title></h2>
-          <p class="hero__card-meta" data-card-meta></p>
-          <div class="hero__card-actions">
-            <a class="link-arrow" href="chronicles.html">Explore the archive <span aria-hidden="true">→</span></a>
-            <button class="hero__card-close" type="button" data-card-close>Put it back</button>
-          </div>
+        <!-- Photo reel: filled from the admin (Home › Hero › Photo reel) -->
+        <div class="reel" data-reel aria-hidden="true">
+          <div class="reel__rows" data-reel-rows></div>
+          <p class="reel__label"><span data-c="home.hero.reelLabel">From the A.H. Wheeler archive</span></p>
         </div>
       </div>
     </section>

@@ -1,221 +1,181 @@
-// Chapter 0 · The Glass Almirah
-// Pinned for ~2 screens. Scroll: the glass doors swing open (a random one first),
-// a random drawer slides out, then three random books are pulled off the
-// shelves one after another and fanned out in front of the almirah.
-// The almirah stands still; only scrolling opens it. Hover a periodical to swing it; once open, click a spine
-// to take that book out and read its catalogue card.
+// Chapter 0 · The Wheeler Stall
+// A platform bookstall after the real A.H. Wheeler kiosks. The site header is its signboard;
+// below it a looping backlit band of India's landmarks, glass almirahs with magazines and cloth-bound
+// books, and the counter with the headline.
+// On load its lights come on. The section then pins for about three screens and scrolling:
+//   1 · swings the glass doors of the front almirahs open, the lights inside come up and a
+//       few books lean out of their shelves
+//   2 · moves the view into the almirahs
+//   3 · brings rows of archive photographs out, one row at a time, each photo flipping up
+//       like an index tab, and drifts the rows across the screen in alternate directions
+// Landmarks: admin › Home › Hero › Famous places. Photographs: admin › Home › Hero › Photo reel.
+// Only transforms and opacities change while scrolling, each on its own layer.
 
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
-import { buildAlmirah, makeBook, bookData, fillRacks } from '../components/almirah.js';
+import { stockWindows, fillPlaces, runBand } from '../components/kiosk.js';
+import { im, esc, asset } from '../lib/content.js';
+import { defaultContent } from '../../shared/schema.js';
 
-const BASE = { rotationY: -5, rotationX: -2 }; // fixed view: nearly head-on, just enough to show its depth
-const NATURAL = { w: 660, h: 672 };           // almirah footprint, unscaled
+const ROWS = 3;
+// past this the stall's texture only gets softer
+const MAX_ZOOM = 1.9;
 
-// Periodicals on the string swing like a jhoola when touched: a damped pendulum about
-// the peg (rotationX) with a little twist (rotationY/Z) from the side the pointer came in.
-// Neighbours on the same string feel it too, more gently.
-function swingSheet(sheet, amp, dir, delay = 0) {
-  gsap.killTweensOf(sheet);
-  const k = (a) => ({ rotationX: a[0] * amp, rotationY: a[1] * amp * dir, rotationZ: a[2] * amp * dir });
-  gsap.timeline({ delay })
-    .to(sheet, { ...k([-44, 16, 4]), duration: 0.38, ease: 'power2.out' })
-    .to(sheet, { ...k([30, -10, -3]), duration: 0.62, ease: 'sine.inOut' })
-    .to(sheet, { ...k([-17, 6, 2]), duration: 0.56, ease: 'sine.inOut' })
-    .to(sheet, { ...k([8, -3, -1]), duration: 0.5, ease: 'sine.inOut' })
-    .to(sheet, { rotationX: 0, rotationY: 0, rotationZ: 0, duration: 0.9, ease: 'sine.out' });
+const card = (p) => `
+  <figure class="reel__card">
+    <span class="reel__photo"><img src="${esc(asset(p.src))}" alt="${esc(p.alt || '')}" loading="lazy" decoding="async"></span>
+    ${p.caption ? `<figcaption class="reel__caption">${esc(p.caption)}</figcaption>` : ''}
+  </figure>`;
+
+// Each row starts at a different photo and repeats the list until it is well over two
+// screens wide, so it can drift a long way without running out.
+function buildReel(rowsEl, photos) {
+  const per = Math.max(6, Math.ceil((innerWidth * 2.4) / 260));
+  rowsEl.innerHTML = Array.from({ length: ROWS }, (_, r) => {
+    const start = Math.floor((photos.length / ROWS) * r);
+    const list = Array.from({ length: Math.max(per, photos.length) }, (_, i) => photos[(start + i) % photos.length]);
+    return `<div class="reel__row" data-dir="${r % 2 ? 1 : -1}"><div class="reel__track">${list.map(card).join('')}</div></div>`;
+  }).join('');
+  // a photograph that cannot load (e.g. the API restarting) leaves no empty frame behind
+  rowsEl.querySelectorAll('img').forEach((img) => img.addEventListener('error', () => { img.closest('.reel__card').hidden = true; }, { once: true }));
+  return [...rowsEl.querySelectorAll('.reel__row')];
 }
 
-function initSwing(hero) {
-  hero.querySelectorAll('.rack__line').forEach((line) => {
-    const mags = [...line.querySelectorAll('.mag')];
-    mags.forEach((mag, i) => {
-      const push = (e) => {
-        const r = mag.getBoundingClientRect();
-        const dir = e.clientX < r.left + r.width / 2 ? 1 : -1;
-        swingSheet(mag.querySelector('.mag__sheet'), 1, dir);
-        mags.forEach((m, j) => {
-          if (j !== i) swingSheet(m.querySelector('.mag__sheet'), 0.28 / Math.abs(j - i), dir, 0.12 * Math.abs(j - i));
-        });
-      };
-      mag.addEventListener('pointerenter', push);
-      mag.addEventListener('click', push);
-    });
-  });
+// Credits that the photographs' licences ask for: the landmarks, after the fixed entry for
+// the platform behind the stall.
+function fillCredits(details, places) {
+  const list = details.querySelector('[data-credits-list]');
+  list.insertAdjacentHTML('afterbegin', places.filter((p) => p?.credit).map((p) => `
+    <li><b>${esc(p.caption || p.alt || 'Photograph')}</b>: ${p.creditUrl
+      ? `<a href="${esc(p.creditUrl)}" target="_blank" rel="noopener">${esc(p.credit)}</a>`
+      : esc(p.credit)}</li>`).join(''));
+  // close when clicking anywhere else
+  document.addEventListener('click', (e) => { if (details.open && !details.contains(e.target)) details.open = false; });
 }
 
-// Station clock on the fascia shows the visitor's local time
-function startClock(hero) {
-  const h = hero.querySelector('.stall__hand--h');
-  const m = hero.querySelector('.stall__hand--m');
-  if (!h || !m) return;
-  const tick = () => {
-    const d = new Date();
-    m.style.transform = `rotate(${d.getMinutes() * 6}deg)`;
-    h.style.transform = `rotate(${(d.getHours() % 12) * 30 + d.getMinutes() * 0.5}deg)`;
-  };
-  tick();
-  setInterval(tick, 20000);
+// Position of an element's box inside `root`, from layout offsets (they ignore transforms,
+// so this is right at any point of the scroll).
+function boxIn(el, root) {
+  let x = 0, y = 0;
+  for (let n = el; n && n !== root; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight };
 }
 
-const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
-
-export function initHero({ reduce, lenis }) {
+export function initHero(data, { reduce }) {
   const hero = document.querySelector('#hero');
-  const root = hero.querySelector('[data-almirah]');
-  const wrap = hero.querySelector('[data-almirah-wrap]');
-  const tilt = hero.querySelector('[data-almirah-tilt]');
-  const card = hero.querySelector('[data-hero-card]');
-  const { rows, doors, drawers, layer } = buildAlmirah(root);
-  fillRacks([...hero.querySelectorAll('[data-rack]')]);
-  if (!reduce) initSwing(hero);
-  startClock(hero);
+  const kiosk = hero.querySelector('[data-kiosk]');
+  const fitEl = hero.querySelector('[data-kiosk-fit]');
+  const windows = hero.querySelector('[data-zoom-to]');
+  const platform = hero.querySelector('[data-platform]');
+  const reel = hero.querySelector('[data-reel]');
 
-  // ── Fit the almirah to the stall interior. It stands on the floor: scaled from its
-  //    base, fixed in place, never tilting with the pointer. Only scrolling opens it. ──
-  gsap.set(tilt, { ...BASE, transformOrigin: '50% 100%' });
-  const fit = () => {
-    const s = Math.min(wrap.clientWidth / NATURAL.w, wrap.clientHeight / NATURAL.h, 1.6);
-    gsap.set(tilt, { scale: Math.max(0.36, s) });
-  };
-  fit();
-  new ResizeObserver(fit).observe(wrap);
+  // Shelves are stocked to their width: restock when the stall's size really changes.
+  let pulled = stockWindows(kiosk);
+  let stocked = [kiosk.clientWidth, innerHeight];
+  new ResizeObserver(() => requestAnimationFrame(() => {
+    const now = [kiosk.clientWidth, innerHeight];
+    if (Math.abs(now[0] - stocked[0]) > 24 || Math.abs(now[1] - stocked[1]) > 60) { stocked = now; pulled = stockWindows(kiosk); }
+  })).observe(kiosk);
 
-  // ── Catalogue card for a picked book ──
-  let picked = null; // { book, spine }
-  const showCard = (b) => {
-    card.querySelector('[data-card-series]').textContent = b.series;
-    card.querySelector('[data-card-title]').textContent = b.title;
-    card.querySelector('[data-card-meta]').textContent = b.meta;
-    card.hidden = false;
-    if (!reduce) gsap.fromTo(card, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'expo.out' });
-  };
+  const builtIn = defaultContent()['home.hero'].images.places;
+  const places = (im(data, 'home.hero', 'places') || []).filter((p) => p?.src);
+  const bands = fillPlaces(kiosk, places, builtIn);
+  runBand(bands, { stage: hero.querySelector('[data-hero-stage]'), still: reduce });
+  fillCredits(hero.querySelector('[data-hero-credits]'), places.length ? places : builtIn);
 
-  const putBack = () => {
-    if (!picked) return;
-    const { book, spine } = picked;
-    picked = null;
-    card.hidden = true;
-    if (!book) { spine.focus({ preventScroll: true }); return; }
-    gsap.to(book.el, {
-      ...book.start, duration: reduce ? 0 : 0.9, ease: 'power3.inOut',
-      onComplete: () => { book.el.remove(); spine.style.visibility = ''; spine.focus({ preventScroll: true }); },
-    });
-  };
+  const photos = (im(data, 'home.hero', 'reel') || []).filter((p) => p?.src);
+  const rows = photos.length ? buildReel(reel.querySelector('[data-reel-rows]'), photos) : [];
+  if (!rows.length) reel.hidden = true;
 
-  const takeOut = (spine) => {
-    if (picked) putBack();
-    if (reduce) { picked = { spine }; showCard(bookData(spine)); return; }
-    const book = makeBook(spine, root, layer);
-    picked = { book, spine };
-    gsap.set(book.el, book.start);
-    spine.style.visibility = 'hidden';
-    gsap.timeline()
-      .to(book.el, { z: 50, y: book.start.y - 10, duration: 0.45, ease: 'power2.out' })
-      .to(book.el, {
-        x: 310 - book.W / 2, y: 300 - book.H / 2, z: 330,
-        rotationY: -14, rotationX: 6, rotationZ: -2, scale: 2.1, duration: 0.9, ease: 'power3.inOut',
-      });
-    showCard(book.data);
-  };
-
-  card.querySelector('[data-card-close]').addEventListener('click', putBack);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && picked) putBack(); });
-
-  // ── Reduced motion: the almirah simply stands open ──
+  // ── Reduced motion: the doors simply stand open; the photographs sit below the stall ──
   if (reduce) {
-    root.classList.add('is-open');
-    root.addEventListener('click', (e) => { const s = e.target.closest('.spine'); if (s) takeOut(s); });
+    reel.classList.add('reel--static');
+    hero.after(reel);
     return;
   }
 
-  // ── Intro on load ──
+  // ── Intro on load: the stall fades up, the LED strips flicker on, the landmarks light up ──
   const words = SplitText.create(hero.querySelector('[data-hero-title]'), { type: 'words', mask: 'words' }).words;
-  const lamps = [...hero.querySelectorAll('[data-lamps] i')];
-  gsap.set(lamps, { '--lit': 0 });
+  const lit = bands.map((b) => b.firstElementChild);
+  const leds = kiosk.querySelectorAll('.kface__led');
   gsap.timeline({ defaults: { ease: 'expo.out' } })
-    // the stall lights come on one by one, with a little flicker
-    .to(lamps, {
-      keyframes: [{ '--lit': 0.7, duration: 0.08 }, { '--lit': 0.15, duration: 0.08 }, { '--lit': 1, duration: 0.4 }],
-      stagger: 0.18, ease: 'none',
-    }, 0.1)
-    .from(hero.querySelector('[data-almirah-fit]'), { opacity: 0, duration: 1.4, ease: 'power2.out' }, 0.2)
-    .from(hero.querySelectorAll('.mag'), { opacity: 0, duration: 1.2, stagger: 0.03 }, 0.4)
-    .from(hero.querySelector('[data-hero-eyebrow]'), { opacity: 0, y: 14, duration: 1 }, 0.5)
-    .from(words, { yPercent: 110, duration: 1.1, stagger: 0.06 }, 0.55)
-    .from([hero.querySelector('[data-hero-sub]'), hero.querySelector('[data-hero-actions]')],
-      { opacity: 0, y: 18, duration: 1, stagger: 0.1 }, 0.9);
+    .from(fitEl, { opacity: 0, duration: 1.1, ease: 'power2.out' }, 0)
+    .fromTo(leds, { opacity: 0.15 }, {
+      keyframes: [{ opacity: 0.85, duration: 0.07 }, { opacity: 0.2, duration: 0.09 }, { opacity: 0.95, duration: 0.06 }, { opacity: 0.35, duration: 0.07 }, { opacity: 1, duration: 0.4 }],
+      ease: 'none',
+    }, 0.3)
+    .fromTo(lit, { opacity: 0.12 }, { opacity: 1, duration: 0.8, stagger: 0.15, ease: 'power2.out' }, 0.5)
+    .from(hero.querySelector('[data-hero-eyebrow]'), { opacity: 0, y: 14, duration: 1 }, 0.55)
+    .from(words, { yPercent: 110, duration: 1.1, stagger: 0.06 }, 0.6)
+    .from([hero.querySelector('[data-hero-sub]'), hero.querySelector('[data-hero-actions]'), hero.querySelector('[data-hero-cue]')],
+      { opacity: 0, y: 14, duration: 1, stagger: 0.1 }, 0.95);
 
-  // ── Random picks for this visit ──
-  const doorOrder = shuffle([0, 1]);
-  const drawer = drawers[Math.floor(Math.random() * drawers.length)].querySelector('.drawer__move');
-  const seen = new Set();
-  const picks = shuffle(rows).map((row) => {
-    const pool = shuffle(row).filter((s) => !seen.has(s.dataset.book) && bookData(s).series !== 'Placeholder');
-    const s = pool[0] ?? row[0];
-    seen.add(s.dataset.book);
-    return s;
-  });
-  const flights = picks.map((s) => makeBook(s, root, layer));
-  flights.forEach((f) => gsap.set(f.el, { ...f.start, visibility: 'hidden' }));
-
-  // Where the three books come to rest: fanned out in front of the doors
-  const SLOTS = [
-    { cx: 110, cy: 300, z: 260, rotationY: 30, rotationZ: -7, rotationX: 4 },
-    { cx: 310, cy: 270, z: 330, rotationY: -6, rotationZ: 0, rotationX: 6 },
-    { cx: 510, cy: 300, z: 260, rotationY: -34, rotationZ: 7, rotationX: 4 },
-  ];
+  // ── The scroll scene ──
+  const leaves = [...hero.querySelectorAll('[data-leaf]')];
+  const dims = [...windows.querySelectorAll('.bay__dim')];
+  const lean = { p: 0 };
+  // zoom so the front almirahs fill the screen, their centre at the screen's centre, never so
+  // far that the edge of the stage shows (transform-origin is the stage's top-left corner)
+  const zoom = () => {
+    const b = boxIn(windows, fitEl);
+    const W = fitEl.offsetWidth, H = fitEl.offsetHeight;
+    const s = Math.min(MAX_ZOOM, Math.max(innerWidth / b.w, innerHeight / b.h) * 1.04);
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    return {
+      s,
+      x: clamp(W / 2 - (b.x + b.w / 2) * s, W - W * s, 0),
+      y: clamp(H / 2 - (b.y + b.h / 2) * s, H - H * s, 0),
+    };
+  };
+  const drift = (row) => Math.max(0, Math.min(row.firstElementChild.scrollWidth - innerWidth, innerWidth * 1.1));
 
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
-      trigger: hero, start: 'top top', end: () => `+=${innerHeight * 2.1}`,
-      pin: true, scrub: 0.9, anticipatePin: 1,
-      onUpdate: (self) => root.classList.toggle('is-open', self.progress > 0.2),
-      onLeave: putBack, // scrolled past the almirah with a book still out
-      onLeaveBack: putBack,
+      trigger: hero, start: 'top top', end: () => `+=${innerHeight * (rows.length ? 3.2 : 1.6)}`,
+      pin: true, scrub: 0.7, anticipatePin: 1, invalidateOnRefresh: true, fastScrollEnd: true,
     },
   });
 
-  tl.to(hero.querySelector('[data-hero-cue]'), { opacity: 0, duration: 0.05 }, 0);
+  tl.to(hero.querySelector('[data-hero-cue]'), { opacity: 0, duration: 0.03 }, 0);
 
-  // 1 · glass doors swing open, a random one first; light slides across the glass
-  doorOrder.forEach((i, n) => {
-    const door = doors[i];
-    tl.to(door.querySelector('.door__glare'), { xPercent: 260, duration: 0.14, ease: 'power1.in' }, 0.02 + n * 0.06)
-      .to(door, { rotationY: i === 0 ? -112 : 112, duration: 0.2, ease: 'power2.inOut' }, 0.05 + n * 0.06);
+  // 1 · the glass doors swing open, outer pair first; light slides across each pane
+  leaves.forEach((leaf, n) => {
+    const left = leaf.classList.contains('leaf--l');
+    const at = 0.015 + [0, 2, 3, 1][n % 4] * 0.022; // outer doors, then the two by the centre post
+    tl.to(leaf.querySelector('.leaf__glare'), { xPercent: 260, duration: 0.08, ease: 'power1.in' }, at)
+      .to(leaf, { rotationY: left ? -108 : 108, duration: 0.12, ease: 'power2.inOut' }, at + 0.01);
   });
-  tl.addLabel('open', 0.3);
+  tl.to(dims, { opacity: 0, duration: 0.1 }, 0.03)
+    // a few books lean out (through a proxy: the shelves may have been restocked since load)
+    .to(lean, {
+      p: 1, duration: 0.08, ease: 'back.out(2.2)',
+      onUpdate: () => pulled.forEach((el) => { el.style.transform = `translateY(${-3 * lean.p}px) rotate(${-13 * lean.p}deg)`; }),
+    }, 0.1)
+    .to(platform, { scale: 1.08, duration: 0.36 }, 0.02);
 
-  // 2 · a random drawer slides out
-  tl.to(drawer, { z: 92, duration: 0.12, ease: 'power2.out' }, 0.24);
+  // 2 · into the almirahs: the view pushes in
+  tl.fromTo(fitEl,
+    { scale: 1, x: 0, y: 0 },
+    { scale: () => zoom().s, x: () => zoom().x, y: () => zoom().y, duration: 0.22, ease: 'power2.inOut', immediateRender: false }, 0.06);
 
-  // 3 · three books come out in sequence: pulled straight off the shelf, then turned to face you
-  flights.forEach((f, i) => {
-    const slot = SLOTS[i];
-    const t = 0.36 + i * 0.17;
-    const spine = picks[i];
-    tl.set(f.el, { visibility: 'visible' }, t)
-      .set(spine, { visibility: 'hidden' }, t)
-      .to(f.el, { z: 40, y: f.start.y - 8, duration: 0.06, ease: 'power1.out' }, t)
-      .to(f.el, {
-        x: slot.cx - f.W / 2, y: slot.cy - f.H / 2, z: slot.z,
-        rotationY: slot.rotationY, rotationZ: slot.rotationZ, rotationX: slot.rotationX,
-        scale: 2, duration: 0.11, ease: 'power2.inOut',
-      }, t + 0.06);
-  });
-  tl.to({}, { duration: 0.1 }); // hold the finished scene before the pin releases
+  if (!rows.length) { tl.to({}, { duration: 0.2 }); return; }
 
-  // ── Clicks ──
-  const scrollToOpen = () => {
-    const st = tl.scrollTrigger;
-    const y = st.start + (st.end - st.start) * (tl.labels.open / tl.duration());
-    lenis ? lenis.scrollTo(y, { duration: 1.4 }) : scrollTo({ top: y, behavior: 'smooth' });
-  };
-  root.addEventListener('click', (e) => {
-    const spine = e.target.closest('.spine');
-    if (!spine) return;
-    if (root.classList.contains('is-open')) takeOut(spine);
-    else { scrollToOpen(); setTimeout(() => takeOut(spine), 1300); }
+  // 3 · the stall dims and the archive comes out
+  tl.to(hero.querySelector('[data-hero-shade]'), { opacity: 1, duration: 0.1 }, 0.22)
+    .to(reel, { autoAlpha: 1, duration: 0.01 }, 0.24)
+    .from(reel.querySelector('.reel__label'), { opacity: 0, y: 16, duration: 0.08 }, 0.5);
+
+  rows.forEach((row, r) => {
+    const cards = row.querySelectorAll('.reel__card');
+    const at = 0.27 + r * 0.08;
+    tl.fromTo(cards,
+      { rotationX: -96, yPercent: 30, opacity: 0, transformOrigin: '50% 100%' },
+      { rotationX: 0, yPercent: 0, opacity: 1, duration: 0.12, ease: 'power3.out', stagger: { each: 0.012 } }, at);
+    // and the rows drift across the screen, alternate directions
+    const dir = Number(row.dataset.dir);
+    tl.fromTo(row.firstElementChild,
+      { x: () => (dir > 0 ? -drift(row) : 0) },
+      { x: () => (dir > 0 ? 0 : -drift(row)), duration: 1 - at, ease: 'none' }, at);
   });
 }

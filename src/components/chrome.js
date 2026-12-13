@@ -19,32 +19,27 @@ const ICONS = {
 };
 const SOCIAL = [['linkedin', 'LinkedIn'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['youtube', 'YouTube']];
 
+// The header, the same on every page, is the stall's signboard: a backlit sign face carrying
+// the real board's lettering (images/brand, cut from a scan of an A.H. Wheeler board), and
+// under it the stall's wooden fascia with every page of the site and Share Your Story. On the
+// home page the stall itself continues right below it.
+const BRAND = (name, w, h, cls) => `<img class="masthead__${cls}" src="${asset(`images/brand/ahw-signboard-${name}.png`)}" alt="" width="${w}" height="${h}" decoding="async">`;
 export function renderHeader(active) {
-  const nav = NAV.map((n) => `<a href="${page(n.id)}"${n.id === active ? ' aria-current="page"' : ''}><span class="flip" data-text="${n.label}">${n.label}</span></a>`).join('');
+  const link = (n) => `<a href="${page(n.id)}"${n.id === active ? ' aria-current="page"' : ''}>${n.label}</a>`;
   return `
-  <header class="masthead${active === 'index' ? '' : ' masthead--inner'}" data-masthead>
-    <div class="masthead__rail" aria-hidden="true">
-      <span>Railway Bookstalls · Since 1877</span>
-      <span class="masthead__rail-hi" lang="hi">पढ़ने का सफ़र</span>
-      <span>Allahabad <i>→</i> Today</span>
-    </div>
-    <div class="masthead__bar">
-      <a class="masthead__logo" href="${page('index')}" aria-label="A.H. Wheeler & Co., home">
-        <span class="emblem" aria-hidden="true"><span class="emblem__inner">AHW</span></span>
-        <span class="masthead__name">
-          <span class="wordmark">A.H. Wheeler <em>&amp;</em> Co.</span>
-          <span class="masthead__est">Est. 1877 · Booksellers</span>
-        </span>
+  <header class="masthead${active === 'index' ? ' masthead--home' : ''}" data-masthead>
+    <div class="masthead__sign">
+      <a class="masthead__brand" href="${page('index')}" aria-label="A.H. Wheeler &amp; Co. Pvt. Ltd., home">
+        ${BRAND('service', 470, 32, 'service')}
+        ${BRAND('pill', 284, 73, 'pill')}
+        ${BRAND('estd', 185, 27, 'estd')}
+        ${BRAND('name', 1252, 138, 'name')}
       </a>
-      <nav class="masthead__nav" aria-label="Primary">${nav}</nav>
-      <a class="masthead__cta" href="${page('share')}"${active === 'share' ? ' aria-current="page"' : ''}>
-        <span class="masthead__cta-face">Share Your Story</span>
-        <span class="masthead__cta-face masthead__cta-face--back" aria-hidden="true">Contribute <i>→</i></span>
-      </a>
-      <button class="masthead__menu" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
-        <span class="sr-only">Menu</span><span class="masthead__menu-bars" aria-hidden="true"></span>
-      </button>
     </div>
+    <nav class="masthead__fascia" aria-label="Primary">
+      <div class="masthead__links">${NAV.map(link).join('')}</div>
+      <a class="masthead__cta" href="${page('share')}"${active === 'share' ? ' aria-current="page"' : ''}>Share Your Story <span aria-hidden="true">→</span></a>
+    </nav>
   </header>
   ${renderTabbar(active)}
   <div class="mobile-menu" id="mobile-menu" hidden data-mobile-menu>

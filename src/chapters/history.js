@@ -1,25 +1,58 @@
 // 02 · History & Legacy (home page)
-// Desktop: the four chapters sit on the faces of a 3D cube. The section pins and the
+// Desktop: the chapters (admin › History chapters) sit on the faces of a 3D cube. The section pins and the
 // cube rolls one face per scroll step (dwell → roll → dwell), with the chapter rail
 // on the left tracking progress. Mobile / reduced motion: chapters stack, no 3D.
-// All text and images come from the admin (section home.history).
+// Chapters I–III, the heading, figures and the four generations come from the section
+// home.history; chapters added under the admin's History chapters follow chapter III.
 
 import gsap from 'gsap';
 import { f, im, esc, pair, paras, imageBox, page } from '../lib/content.js';
 
-const CHAPTERS = ['Origins', 'The Banerjee Family', 'In Service of the Nation', 'Four Generations'];
-const ROMAN = ['I', 'II', 'III', 'IV'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
 function mount(image, { ratio, cls = '' }) {
   return `<figure class="mount ${cls}">${imageBox(image, { ratio })}${image?.caption ? `<figcaption class="mount__caption">${esc(image.caption)}</figcaption>` : ''}</figure>`;
 }
 
+// One chapter = one face. Layout follows the content: a quote or the maroon theme gets the
+// dark "nation" sheet, two or more photographs make a collage, sides alternate.
+function face(c, i) {
+  const [a, b] = c.images || [];
+  const dark = c.theme === 'maroon';
+  const media = dark && a
+    ? `<figure class="history__map">${imageBox(a, { ratio: '5/4' })}${a.caption ? `<figcaption class="mount__caption">${esc(a.caption)}</figcaption>` : ''}</figure>`
+    : b ? `<div class="history__collage">${mount(a, { ratio: '3/2', cls: 'mount--wide' })}${mount(b, { ratio: '5/7', cls: 'mount--tall mount--tilt-r' })}</div>`
+      : a ? mount(a, { ratio: '4/3', cls: i % 2 ? 'mount--tilt-r' : 'mount--tilt-l' }) : '';
+  const text = `
+    <div class="history__text">
+      <p class="history__kicker">${ROMAN[i] || i + 1} · ${esc(c.label)}</p>
+      ${c.quote ? `<blockquote class="history__quote">“${esc(c.quote)}”</blockquote>` : ''}
+      ${c.title && !(c.quote && dark) ? `<h3 class="h3">${esc(c.title)}</h3>` : ''}
+      ${paras(c.summary, i === 0 ? 'dropcap' : '')}
+    </div>`;
+  const flip = i % 2 === 1; // text first on odd faces
+  return `
+    <article class="hface${dark ? ' hface--nation' : ''}${media ? (flip ? ' hface--text-first' : ' hface--media-first') : ' hface--solo'}">
+      ${flip ? text + media : media + text}
+      <span class="hface__shade" aria-hidden="true"></span>
+    </article>`;
+}
+
 function render(data) {
   const v = (k) => f(data, `home.history.${k}`);
   const img = (k) => im(data, 'home.history', k);
+  // The three built-in chapters (Pages › Home › History & Legacy), exactly as before,
+  // then any chapters added under History chapters.
+  const builtIn = [
+    { label: 'Origins', title: v('originTitle'), summary: v('originText'), images: [img('stall')].filter(Boolean) },
+    { label: 'The Banerjee Family', title: v('familyTitle'), summary: v('familyText'), images: [img('family'), img('shastri')].filter(Boolean) },
+    { label: 'In Service of the Nation', theme: 'maroon', quote: v('nationQuote'), summary: v('nationText'), images: [img('network')].filter(Boolean) },
+  ];
+  const chapters = [...builtIn, ...(data.chapters || [])];
   const facts = [1, 2, 3, 4].map((i) => pair(v(`fact${i}`))).filter(([n]) => n);
   const gens = [1, 2, 3, 4].map((i) => pair(v(`gen${i}`))).filter(([n]) => n);
-  const kicker = (i) => `<p class="history__kicker">${ROMAN[i]} · ${CHAPTERS[i]}</p>`;
+  const labels = [...chapters.map((c) => c.label), ...(gens.length ? ['Four generations'] : [])];
+  const g = chapters.length;
 
   return `
   <div class="container">
@@ -41,47 +74,16 @@ function render(data) {
     <div class="container hcube__frame">
       <nav class="hcube__rail" aria-label="History chapters">
         <span class="hcube__rail-line" aria-hidden="true"><i data-hcube-progress></i></span>
-        ${CHAPTERS.map((c, i) => `<button type="button" class="hcube__stop" data-hcube-stop="${i}"><span class="hcube__no">${ROMAN[i]}</span><span class="hcube__label">${c}</span></button>`).join('')}
+        ${labels.map((l, i) => `<button type="button" class="hcube__stop" data-hcube-stop="${i}"><span class="hcube__no">${ROMAN[i] || i + 1}</span><span class="hcube__label">${esc(l)}</span></button>`).join('')}
       </nav>
 
       <div class="hcube__stage" data-hcube-stage>
         <div class="hcube__box" data-hcube-box>
-          <article class="hface hface--origin">
-            ${mount(img('stall'), { ratio: '4/3', cls: 'mount--tilt-l' })}
-            <div class="history__text">
-              ${kicker(0)}
-              <h3 class="h3">${esc(v('originTitle'))}</h3>
-              ${paras(v('originText'), 'dropcap')}
-            </div>
-            <span class="hface__shade" aria-hidden="true"></span>
-          </article>
-
-          <article class="hface hface--family">
-            <div class="history__text">
-              ${kicker(1)}
-              <h3 class="h3">${esc(v('familyTitle'))}</h3>
-              ${paras(v('familyText'))}
-            </div>
-            <div class="history__collage">
-              ${mount(img('family'), { ratio: '3/2', cls: 'mount--wide' })}
-              ${mount(img('shastri'), { ratio: '5/7', cls: 'mount--tall mount--tilt-r' })}
-            </div>
-            <span class="hface__shade" aria-hidden="true"></span>
-          </article>
-
-          <article class="hface hface--nation">
-            <figure class="history__map">${imageBox(img('network'), { ratio: '5/4' })}${img('network')?.caption ? `<figcaption class="mount__caption">${esc(img('network').caption)}</figcaption>` : ''}</figure>
-            <div class="history__text">
-              ${kicker(2)}
-              ${v('nationQuote') ? `<blockquote class="history__quote">“${esc(v('nationQuote'))}”</blockquote>` : ''}
-              ${paras(v('nationText'))}
-            </div>
-            <span class="hface__shade" aria-hidden="true"></span>
-          </article>
-
+          ${chapters.map(face).join('')}
+          ${gens.length ? `
           <article class="hface hface--gens">
             <div class="hface__gens-head">
-              ${kicker(3)}
+              <p class="history__kicker">${ROMAN[g] || g + 1} · Four generations</p>
               <h3 class="h3">One name, four generations</h3>
             </div>
             <ol class="gens" role="list">
@@ -89,7 +91,7 @@ function render(data) {
             </ol>
             <a class="link-arrow" href="${page('history')}">Read the full history <span aria-hidden="true">→</span></a>
             <span class="hface__shade" aria-hidden="true"></span>
-          </article>
+          </article>` : ''}
         </div>
       </div>
     </div>
@@ -128,6 +130,7 @@ export function initHistory(data, { reduce, lenis }) {
   const stops = [...section.querySelectorAll('[data-hcube-stop]')];
   const progressBar = section.querySelector('[data-hcube-progress]');
   const n = faces.length;
+  if (!n) { wrap.hidden = true; return; }
 
   const setActive = (i) => stops.forEach((s, j) => {
     s.classList.toggle('is-active', j === i);

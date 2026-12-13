@@ -69,6 +69,9 @@ export function image(v, db, label = 'Image') {
   if (typeof v !== 'object') throw new Invalid(`${label} is malformed.`);
   const out = { caption: str(v.caption, 300, `${label} caption`), alt: str(v.alt, 300, `${label} alt text`) };
   if (v.fit === 'contain') out.fit = 'contain';
+  // attribution a photograph's licence requires (e.g. the hero's Wikimedia Commons landmarks)
+  if (v.credit) out.credit = str(v.credit, 300, `${label} credit`);
+  if (v.creditUrl) out.creditUrl = url(v.creditUrl, `${label} credit link`);
   if (v.mediaId) {
     const m = db.media.find((x) => x.id === v.mediaId && x.kind === 'image' && x.url);
     if (!m) throw new Invalid(`${label}: that image is no longer in the media library.`);

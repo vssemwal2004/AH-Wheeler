@@ -18,6 +18,7 @@ router.get('/content', (req, res) => {
   res.set('Cache-Control', 'no-cache');
   res.json({
     content: db.content,
+    chapters: db.chapters.filter((c) => c.published),
     milestones: db.milestones.filter((m) => m.published),
     chronicles: db.chronicles.filter((c) => c.published),
     news: db.news.filter((n) => n.published).sort(byDateDesc).map(publicNews),

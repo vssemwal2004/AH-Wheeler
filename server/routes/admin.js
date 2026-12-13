@@ -4,7 +4,7 @@ import express from 'express';
 import multer from 'multer';
 import { read, update, UPLOADS, PRIVATE } from '../store.js';
 import { storeUpload, removeFile, publishPrivate, newId, UploadError } from '../media.js';
-import { SECTIONS, COLLECTIONS, NEWS_TYPES, CHRONICLE_KINDS, limitsFor, HARD_MAX_MB } from '../../shared/schema.js';
+import { SECTIONS, COLLECTIONS, NEWS_TYPES, CHRONICLE_KINDS, CHAPTER_THEMES, limitsFor, HARD_MAX_MB } from '../../shared/schema.js';
 import { Invalid, field, image, video, str, url, bool, date, slugify, cleanHtml } from '../validate.js';
 
 const router = express.Router();
@@ -166,6 +166,40 @@ router.delete('/news/:id', async (req, res) => {
   res.json({ ok: true });
 });
 
+// ── History chapters (home cube faces + History page sections) ──
+function chapter(body, db, prev = {}) {
+  const label = str(body.label, 60, 'Short label');
+  const title = str(body.title, 200, 'Heading');
+  if (!label || !title) throw new Invalid('A short label and a heading are required.');
+  return {
+    ...prev, label, title,
+    quote: str(body.quote, 400, 'Quotation'),
+    summary: str(body.summary, 2000, 'Home page text'),
+    body: cleanHtml(str(body.body, 40000, 'History page text')),
+    theme: CHAPTER_THEMES[body.theme] ? body.theme : 'paper',
+    images: images(body.images, db, effectiveLimits(db, 'chapters').maxCount, 'Photographs'),
+    published: bool(body.published),
+  };
+}
+router.post('/chapters', async (req, res) => {
+  res.status(201).json(await update((db) => {
+    const c = { id: newId('hc'), ...chapter(req.body, db) };
+    db.chapters.push(c);
+    return c;
+  }));
+});
+router.put('/chapters/:id', async (req, res) => {
+  res.json(await update((db) => {
+    const i = findOr404(db.chapters, req.params.id, 'Chapter');
+    db.chapters[i] = chapter(req.body, db, db.chapters[i]);
+    return db.chapters[i];
+  }));
+});
+router.delete('/chapters/:id', async (req, res) => {
+  await update((db) => { db.chapters.splice(findOr404(db.chapters, req.params.id, 'Chapter'), 1); });
+  res.json({ ok: true });
+});
+
 // ── Milestones ──
 function milestone(body, db, prev = {}) {
   const year = str(body.year, 12, 'Year');
@@ -237,7 +271,7 @@ router.delete('/chronicles/:id', async (req, res) => {
 
 // Re-order any list: { ids: [...] } in the new order
 router.post('/:list/order', async (req, res) => {
-  if (!['milestones', 'chronicles', 'news'].includes(req.params.list)) throw new Invalid('Unknown list.');
+  if (!['chapters', 'milestones', 'chronicles', 'news'].includes(req.params.list)) throw new Invalid('Unknown list.');
   await update((db) => {
     const list = db[req.params.list];
     const ids = Array.isArray(req.body.ids) ? req.body.ids : [];
@@ -309,6 +343,7 @@ export function usage(db) {
   for (const [sid, c] of Object.entries(db.content)) {
     for (const v of Object.values(c.images)) [].concat(v || []).forEach((i) => add(i?.mediaId, SECTIONS[sid]?.label || sid));
   }
+  db.chapters.forEach((c) => c.images.forEach((i) => add(i?.mediaId, `History chapter: ${c.label}`)));
   db.milestones.forEach((m) => [m.image, ...m.gallery].forEach((i) => add(i?.mediaId, `Milestone ${m.year}`)));
   db.news.forEach((n) => { [n.cover, ...n.gallery].forEach((i) => add(i?.mediaId, `News: ${n.title.slice(0, 40)}`)); add(n.video?.mediaId, `News: ${n.title.slice(0, 40)}`); });
   db.chronicles.forEach((c) => { c.media.forEach((i) => add(i?.mediaId, `Chronicles: ${c.title.slice(0, 40)}`)); add(c.video?.mediaId, `Chronicles: ${c.title.slice(0, 40)}`); });

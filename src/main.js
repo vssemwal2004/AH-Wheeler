@@ -19,7 +19,7 @@ import { initHistory } from './chapters/history.js';
 import { initCarriageWindow } from './chapters/carriage-window.js';
 
 bootPage('index', (data, ctx) => {
-  initHero(ctx);
+  initHero(data, ctx);
   initHistory(data, ctx);
   initCarriageWindow(data, ctx);
   initTicket(ctx);

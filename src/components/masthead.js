@@ -1,4 +1,4 @@
-// Masthead: on the home page it stays full height over the stall and condenses once
+// Masthead (the signboard): on the home page it stays full height over the stall and condenses once
 // the History section comes up; on inner pages it condenses after a short scroll.
 // Small screens get a full-screen menu.
 
@@ -10,6 +10,15 @@ export function initMasthead({ lenis }) {
   const menu = document.querySelector('[data-mobile-menu]');
   let opener = toggles[0];
   const home = document.querySelector('#history');
+
+  // Publish the header's heights: --masthead-h (full: the home page's stall stands right
+  // under it, page heroes clear it) and --masthead-hc (condensed: sticky bars sit below it).
+  const setHeight = () => {
+    const name = header.classList.contains('is-condensed') ? '--masthead-hc' : '--masthead-h';
+    document.documentElement.style.setProperty(name, `${header.offsetHeight}px`);
+  };
+  setHeight();
+  new ResizeObserver(setHeight).observe(header);
 
   ScrollTrigger.create({
     ...(home

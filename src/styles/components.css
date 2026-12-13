@@ -1,107 +1,121 @@
-/* ═══════════ Masthead ═══════════ */
-/* A brass rail strip on top, then a teak bar. Nav labels roll over like a 3D cube,
-   the emblem spins like a coin, the CTA flips like a ticket. */
+/* ═══════════ Masthead: the stall's signboard ═══════════
+   One header on every page, built like the real A.H. Wheeler sign box: a backlit acrylic
+   face (even light, brighter in the middle, a fine acrylic grain) carrying the real board's
+   lettering, cut from a scan (images/brand): "In Service of the Nation", the wheeler pill
+   and "Estd. 1877" along the top, the blackletter name below. Under the face runs the
+   stall's varnished wooden fascia with every page of the site and Share Your Story.
+     phones   the corner lines step aside; the links stay on one row
+   Scrolled, the face slims to the name alone. masthead.js publishes the heights as
+   --masthead-h (full) and --masthead-hc (condensed) for the home page's stall and the
+   sticky bars of inner pages. */
 .masthead {
+  --hd-ink: #0d0c12;
+  --sign-name: 52px;
   position: fixed; inset: 0 0 auto 0; z-index: 50;
-  color: var(--paper-on-dark);
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
 }
-.masthead__rail {
-  display: flex; justify-content: center; align-items: center; gap: 28px; height: 28px; overflow: hidden;
-  font-family: var(--f-mono); font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--brass);
-  background: linear-gradient(#2b190d, #1d1109);
-  border-bottom: 1px solid rgba(168, 131, 74, 0.3);
-  transition: margin-top 0.5s var(--ease-out), opacity 0.4s;
-}
-.masthead__rail i { font-style: normal; }
-.masthead__rail-hi { font-family: var(--f-deva); letter-spacing: 0.04em; font-size: 0.75rem; color: var(--paper-on-dark); opacity: 0.8; }
-.masthead.is-condensed .masthead__rail { margin-top: -29px; opacity: 0; }
 
-.masthead__bar {
-  display: flex; align-items: center; gap: 32px;
-  padding: 14px var(--gutter);
-  background: linear-gradient(rgba(20, 13, 8, 0.75), rgba(20, 13, 8, 0));
-  transition: padding 0.5s var(--ease-out), background 0.5s, box-shadow 0.5s;
+/* the sign face: light from behind the acrylic, falling off towards the edges */
+.masthead__sign {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(60% 140% at 50% 50%, #fffef9 0%, rgba(255, 254, 249, 0) 70%),
+    linear-gradient(180deg, #fbf8f0 0%, #f4efe2 100%);
+  box-shadow: inset 0 0 60px rgba(150, 132, 100, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
 }
-.masthead.is-condensed .masthead__bar {
-  padding-block: 9px;
-  background: rgba(33, 20, 11, 0.94);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  box-shadow: inset 0 -1px 0 rgba(168, 131, 74, 0.45), 0 10px 30px -18px rgba(0, 0, 0, 0.8);
+.masthead__sign::before { /* fine grain of the acrylic and the print */
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.35; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.5 0 0 0 0 0.42 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.masthead__logo { display: flex; align-items: center; gap: 14px; text-decoration: none; margin-right: auto; perspective: 400px; }
-.masthead__name { display: flex; flex-direction: column; line-height: 1.1; }
-.emblem {
-  display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #f0d48e, #a8834a 55%, #5c4220);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-  transition: transform 0.9s var(--ease-out);
+.masthead__brand {
+  position: relative; max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "service pill estd" "name name name";
+  align-items: center; justify-items: center; row-gap: 2px;
+  padding: 8px var(--gutter) 9px; text-decoration: none;
+  transition: padding 0.45s var(--ease-out);
 }
-.emblem__inner {
-  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
-  background: var(--maroon); box-shadow: inset 0 0 0 1px #f0d48e;
-  font-family: var(--f-display); font-weight: 600; font-size: 0.8rem; letter-spacing: 0.04em; color: #f1dca6;
+.masthead__brand img { display: block; width: auto; max-width: 100%; }
+.masthead__service { grid-area: service; justify-self: start; height: 14px; }
+.masthead__estd { grid-area: estd; justify-self: end; height: 12px; }
+.masthead__pill { grid-area: pill; height: 26px; }
+.masthead__name { grid-area: name; height: var(--sign-name); transition: height 0.45s var(--ease-out); }
+.masthead__service, .masthead__estd, .masthead__pill { transition: height 0.45s var(--ease-out), opacity 0.3s; }
+.masthead__brand:hover .masthead__name { opacity: 0.85; }
+
+/* the fascia: a varnished teak beam with the pages on it */
+.masthead__fascia {
+  position: relative;
+  display: flex; align-items: center; justify-content: center; gap: clamp(20px, 3vw, 44px);
+  min-height: 42px; padding: 0 var(--gutter);
+  background:
+    linear-gradient(180deg, rgba(255, 226, 180, 0.22) 0, rgba(255, 226, 180, 0) 2px, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.35) 100%),
+    linear-gradient(rgba(34, 17, 7, 0.5), rgba(34, 17, 7, 0.5)),
+    url(../assets/stall/wood-teak-h.webp) 0 0 / 520px auto,
+    #3f2414;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
 }
-.masthead__logo:hover .emblem, .masthead__logo:focus-visible .emblem { transform: rotateY(360deg); }
+.masthead__links { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 40px); }
+.masthead__links a {
+  position: relative; padding: 13px 0 12px; white-space: nowrap; text-decoration: none;
+  font-family: var(--f-ui); font-weight: 600; font-size: 0.74rem; line-height: 1; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #f1e4c8; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  transition: color 0.25s;
+}
+.masthead__links a::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 7px; height: 1.5px; background: #d9b56a;
+  transform: scaleX(0); transform-origin: right; transition: transform 0.35s var(--ease-out);
+}
+.masthead__links a:hover, .masthead__links a[aria-current="page"] { color: #ffd98c; }
+.masthead__links a:hover::after, .masthead__links a:focus-visible::after, .masthead__links a[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
+/* Share Your Story: a brass plate on the beam */
+.masthead__cta {
+  flex: none; display: inline-flex; align-items: center; gap: 0.55em; height: 30px; padding: 0 14px; border-radius: 2px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 0.68rem; letter-spacing: 0.13em; text-transform: uppercase; text-decoration: none;
+  color: #2a1a0c;
+  background: linear-gradient(180deg, #f3d996 0%, #d4ae5f 45%, #b98d3f 55%, #d8b468 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.8), inset 0 -1px 0 rgba(90, 60, 20, 0.5), 0 1px 2px rgba(0, 0, 0, 0.5);
+  transition: filter 0.25s;
+}
+.masthead__cta span { transition: transform 0.3s var(--ease-out); }
+.masthead__cta:hover { filter: brightness(1.08); }
+.masthead__cta:hover span { transform: translateX(3px); }
+
+/* condensed after scrolling: the name alone on a slimmer face */
+.masthead.is-condensed .masthead__brand { padding-block: 6px 6px; }
+.masthead.is-condensed .masthead__service,
+.masthead.is-condensed .masthead__estd,
+.masthead.is-condensed .masthead__pill { height: 0; opacity: 0; }
+.masthead.is-condensed .masthead__brand { row-gap: 0; }
+.masthead.is-condensed .masthead__name { height: 30px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .masthead__brand, .masthead__brand img, .masthead__links a::after { transition: none; }
+}
+
+/* .mobile-menu (the "More" bottom sheet) lives in mobile.css */
+.masthead__menu { display: none; }
+
+@media (max-width: 1099px) {
+  .masthead { --sign-name: 44px; }
+  .masthead__links { gap: clamp(14px, 2.4vw, 28px); }
+  .masthead__links a { font-size: 0.7rem; letter-spacing: 0.1em; }
+}
+/* phones: the pill and the name; the links on one row; Share Your Story is in the tab bar's sheet */
+@media (max-width: 699px) {
+  .masthead { --sign-name: clamp(24px, 7.4vw, 32px); }
+  .masthead__brand { grid-template-areas: "pill pill pill" "name name name"; padding: 6px 12px 7px; }
+  .masthead__brand .masthead__service, .masthead__brand .masthead__estd { display: none; }
+  .masthead__pill { height: 18px; }
+  .masthead__fascia { min-height: 36px; padding: 0 10px; }
+  .masthead__links { width: 100%; justify-content: space-between; gap: 6px; }
+  .masthead__links a { padding: 11px 0 10px; font-size: clamp(0.56rem, 2.8vw, 0.68rem); letter-spacing: 0.05em; }
+  .masthead__links a::after { bottom: 5px; }
+  .masthead__cta { display: none; }
+  .masthead.is-condensed .masthead__name { height: 22px; }
+}
 .wordmark { font-family: var(--f-display); font-weight: 600; font-size: 1.45rem; letter-spacing: 0.01em; white-space: nowrap; }
 .wordmark em { font-style: italic; font-weight: 500; color: var(--brass); }
 .wordmark--lg { font-size: clamp(2rem, 4vw, 3rem); }
-.masthead__est { font-family: var(--f-mono); font-size: 0.65rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brass); }
-
-.masthead__nav { display: flex; gap: 26px; }
-.masthead__nav a {
-  font-family: var(--f-ui); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.12em;
-  text-transform: uppercase; text-decoration: none; perspective: 300px;
-}
-/* 3D roll: the label is the front of a cube, its copy the bottom face */
-.flip {
-  position: relative; display: inline-block; height: 1.4em; line-height: 1.4em;
-  transform-style: preserve-3d; transform-origin: 50% 50% -0.7em;
-  transition: transform 0.5s var(--ease-out);
-}
-.flip::after {
-  content: attr(data-text); position: absolute; left: 0; top: 100%; color: var(--board);
-  transform-origin: top; transform: rotateX(-90deg); backface-visibility: hidden;
-}
-.masthead__nav a:hover .flip, .masthead__nav a:focus-visible .flip { transform: rotateX(90deg); }
-
-.masthead__cta {
-  display: inline-grid; min-width: 124px; height: 40px; perspective: 500px; text-decoration: none;
-  font-family: var(--f-board); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase;
-}
-.masthead__cta-face {
-  grid-area: 1 / 1; display: grid; place-items: center; padding: 0 18px; border-radius: 2px;
-  background: var(--board); color: var(--ink);
-  box-shadow: inset 0 0 0 2px var(--board), inset 0 0 0 3px var(--ink);
-  backface-visibility: hidden; transition: transform 0.6s var(--ease-out);
-}
-.masthead__cta-face i { font-style: normal; }
-.masthead__cta-face--back { background: var(--maroon); color: var(--paper-on-dark); box-shadow: inset 0 0 0 1px var(--brass); transform: rotateX(180deg); }
-.masthead__cta:hover .masthead__cta-face, .masthead__cta:focus-visible .masthead__cta-face { transform: rotateX(-180deg); }
-.masthead__cta:hover .masthead__cta-face--back, .masthead__cta:focus-visible .masthead__cta-face--back { transform: rotateX(0deg); }
-@media (prefers-reduced-motion: reduce) {
-  .flip, .emblem, .masthead__cta-face { transition: none; }
-}
-
-.masthead__menu { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; }
-.masthead__menu-bars, .masthead__menu-bars::before {
-  display: block; width: 22px; height: 1px; background: currentColor; position: relative;
-}
-.masthead__menu-bars::before { content: ''; position: absolute; top: 7px; }
-.masthead__menu[aria-expanded="true"] .masthead__menu-bars { transform: translateY(3px) rotate(45deg); }
-.masthead__menu[aria-expanded="true"] .masthead__menu-bars::before { top: 0; transform: rotate(-90deg); }
-
-/* .mobile-menu (the "More" bottom sheet) lives in mobile.css */
-
-@media (max-width: 1099px) {
-  .masthead__nav, .masthead__cta { display: none; }
-  .masthead__menu { display: inline-flex; }
-}
-@media (max-width: 599px) {
-  .masthead__rail span:not(.masthead__rail-hi) { display: none; }
-  .masthead__est { display: none; }
-  .emblem { width: 38px; height: 38px; }
-  .emblem__inner { width: 30px; height: 30px; font-size: 0.7rem; }
-}
 
 /* ═══════════ Station board ═══════════
    Indian Railways nameboard: yellow, black lettering, Hindi above English. */
@@ -322,11 +336,6 @@
 /* ═══════════ Cube-roll headings (scroll-scrubbed, see scroll/reveals.js) ═══════════ */
 .cube-title { perspective: 900px; }
 .cube-title .cube-word { backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform; }
-
-/* Current page in the nav */
-.masthead__nav a[aria-current="page"] { color: var(--board); }
-.masthead__nav a[aria-current="page"] .flip { box-shadow: 0 2px 0 -1px var(--board); }
-.masthead--inner .masthead__bar { background: linear-gradient(rgba(20, 13, 8, 0.85), rgba(20, 13, 8, 0.15)); }
 
 /* Social links waiting for their URL */
 .social a[aria-disabled] { cursor: default; opacity: 0.55; }

@@ -12,7 +12,7 @@
 /* ── Page hero ── */
 .page-hero {
   position: relative; overflow: hidden; color: var(--paper-on-dark);
-  padding: clamp(130px, 20vh, 190px) 0 clamp(64px, 10vh, 110px);
+  padding: max(clamp(130px, 20vh, 190px), calc(var(--masthead-h, 100px) + 36px)) 0 clamp(64px, 10vh, 110px);
   background:
     radial-gradient(70% 90% at 80% 10%, rgba(168, 131, 74, 0.18), transparent 70%),
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 120px),
@@ -131,7 +131,7 @@
 
 /* ── History page ── */
 .chapters { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: clamp(32px, 5vw, 88px); align-items: start; }
-.chapters__index { position: sticky; top: 110px; display: grid; gap: 4px; }
+.chapters__index { position: sticky; top: max(110px, calc(var(--masthead-hc, var(--masthead-h, 60px)) + 28px)); display: grid; gap: 4px; }
 .chapters__index .eyebrow { margin-bottom: 10px; color: var(--maroon); }
 .chapters__index a {
   display: grid; grid-template-columns: 34px 1fr; gap: 8px; padding: 10px 0; border-top: 1px solid var(--rule);
@@ -155,7 +155,7 @@
 .chrono::before { content: ''; position: absolute; left: 150px; top: 0; bottom: 0; width: 1px; background: linear-gradient(var(--brass), rgba(168, 131, 74, 0.2)); }
 .chrono__item { position: relative; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0 clamp(28px, 4vw, 56px); scroll-margin-top: 110px; }
 .chrono__item::before { content: ''; position: absolute; left: 144px; top: 30px; width: 13px; height: 13px; border-radius: 50%; background: var(--paper); border: 2px solid var(--maroon); }
-.chrono__year { position: sticky; top: 110px; align-self: start; padding-top: 14px; font-family: var(--f-display); font-weight: 600; font-size: clamp(2rem, 3.2vw, 2.8rem); line-height: 1; color: var(--maroon); }
+.chrono__year { position: sticky; top: max(110px, calc(var(--masthead-hc, var(--masthead-h, 60px)) + 28px)); align-self: start; padding-top: 14px; font-family: var(--f-display); font-weight: 600; font-size: clamp(2rem, 3.2vw, 2.8rem); line-height: 1; color: var(--maroon); }
 .chrono__card {
   display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(20px, 3vw, 40px); align-items: start;
   padding: clamp(18px, 2.4vw, 30px); background: #fbf8f1;
@@ -308,7 +308,7 @@
   /* page heroes and sections */
   .page-section { padding-block: 44px; }
   .section-head { margin-bottom: 24px; }
-  .page-hero { padding: 86px 0 34px; }
+  .page-hero { padding: calc(var(--masthead-h, 84px) + 20px) 0 34px; }
   .page-hero__inner { gap: 24px; }
   .page-hero__title { font-size: clamp(2.1rem, 9vw, 2.6rem); margin: 12px 0 12px; }
   .page-hero__lede { font-size: 1.04rem; }
@@ -331,7 +331,7 @@
   /* history page: sticky chapter tabs */
   .chapters { gap: 20px; }
   .chapters__index {
-    position: sticky; top: 56px; z-index: 5; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    position: sticky; top: calc(var(--masthead-hc, var(--masthead-h, 56px)) + 4px); z-index: 5; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
     margin-inline: calc(-1 * var(--gutter)); padding: 10px var(--gutter);
     background: color-mix(in srgb, var(--bg, var(--paper)) 92%, transparent);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
@@ -398,3 +398,6 @@
   .format__label { font-size: 1.1rem; }
   .field input, .field textarea { font-size: 16px; } /* no zoom on focus in iOS */
 }
+
+/* History page: a chapter's quotation */
+.chapter-block__quote { margin: 0 0 1.4em; padding-left: 22px; border-left: 3px solid var(--brass); font-family: var(--f-display); font-style: italic; font-size: clamp(1.4rem, 2.2vw, 1.9rem); line-height: 1.3; color: var(--maroon); max-width: 34em; }

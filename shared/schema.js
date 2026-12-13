@@ -16,6 +16,12 @@ export const HARD_MAX_MB = 10;
 export const DEFAULT_LIMITS = { maxCount: 1, maxWidth: 1800, targetKB: 300, maxMB: 10 };
 
 const img = (src, caption = '', alt = caption) => ({ src, caption, alt });
+// a licensed photograph from Wikimedia Commons, with the credit its licence asks for
+const place = (name, caption, author, licence, file) => ({
+  ...img(`images/places/${name}.jpg`, caption),
+  credit: `${author} · ${licence} · via Wikimedia Commons`,
+  creditUrl: `https://commons.wikimedia.org/wiki/File:${file}`,
+});
 const TBA = 'To be added by the A.H. Wheeler team.';
 
 export const PAGES = [
@@ -62,12 +68,42 @@ export const PAGES = [
         fields: [
           { key: 'eyebrow', label: 'Small line above title', type: 'text', default: 'Railway Bookstalls · Since 1877' },
           { key: 'title', label: 'Title', type: 'text', default: 'India Read Between Stations.' },
-          { key: 'sub', label: 'Sub-text (leave empty to hide)', type: 'textarea', default: 'Every platform had a glass almirah with a book waiting inside. Open the doors and pick one for the journey.' },
-          { key: 'cue', label: 'Scroll hint', type: 'text', default: 'Scroll to open the almirah' },
+          { key: 'sub', label: 'Sub-text (leave empty to hide)', type: 'textarea', default: 'Every platform had a Wheeler stall. Open its glass and a century and a half of the journey comes out.' },
+          { key: 'cue', label: 'Scroll hint', type: 'text', default: 'Scroll to open the stall' },
+          { key: 'reelLabel', label: 'Line shown with the photo reel (leave empty to hide)', type: 'text', default: 'From the A.H. Wheeler archive' },
         ],
+        images: [{
+          key: 'places', label: 'Famous places: the backlit band above the stall windows. Shown in order: 1 left wing, 2–4 front, 5 right wing (landscape photos, about 2.4:1 for the front panels)', gallery: true,
+          // Photographs from Wikimedia Commons; their licences require the credit shown on the page.
+          default: [
+            place('india-gate', 'India Gate · New Delhi', 'Nikhilb239', 'CC BY-SA 4.0', 'India_Gate,_New_Delhi_from_West.jpg'),
+            place('gateway-of-india', 'Gateway of India · Mumbai', 'Joe Ravi', 'CC BY-SA 3.0', 'Gateway_Of_India.jpg'),
+            place('taj-mahal', 'Taj Mahal · Agra', 'Yann; edited by King of Hearts', 'CC BY-SA 4.0', 'Taj_Mahal,_Agra,_India_edit2.jpg'),
+            place('victoria-memorial', 'Victoria Memorial · Kolkata', 'Bernard Gagnon', 'CC BY-SA 3.0', 'Victoria_Memorial,_Kolkata_-_West_facade_02.jpg'),
+            place('meenakshi-temple', 'Meenakshi Temple · Madurai', 'Richard Mortel', 'CC BY 2.0', 'Gopuram_of_the_Meenakshi_Temple_at_Madurai.jpg'),
+          ],
+        }, {
+          key: 'reel', label: 'Photo reel: rows of photographs that stream out when the stall opens', gallery: true,
+          default: [
+            img('images/hist-stall.jpg', 'An A.H. Wheeler stall, moving through the ages'),
+            img('images/ms-1877.jpg', 'Émile Edward Moreau'),
+            img('images/ms-1950.jpg', 'Wheeler’s beginning: the table stalls'),
+            img('images/hist-network.jpg', 'The Wheeler bookstall network'),
+            img('images/ms-1922.jpg', 'T.K. Banerjee'),
+            img('images/ms-1961.jpg', 'An A.H. Wheeler stall on the platform'),
+            img('images/hist-family.jpg', 'The Banerjee family legacy'),
+            img('images/hist-shastri.jpg', 'Hon. Lal Bahadur Shastri visiting A.H. Wheeler'),
+            img('images/ms-1993.jpg', 'The A.H. Wheeler family and staff'),
+            img('images/ms-2004.jpg', 'A.H. Wheeler & Co. Pvt. Ltd. bookstall'),
+            img('images/ms-2017.jpg', 'A reinvented A.H. Wheeler stall'),
+            img('images/ms-2026-stalls.jpg', 'An A.H. Wheeler bookstall, Mumbai'),
+            img('images/ms-2026-group.jpg', 'Wheelers: new ventures and the A.H. Group'),
+          ],
+        }],
+        limits: { maxCount: 18, maxWidth: 1000, targetKB: 160 },
       },
       {
-        id: 'home.history', label: 'History & Legacy (static section)',
+        id: 'home.history', label: 'History & Legacy: built-in chapters I–III, figures, generations', note: 'More chapters can be added under History chapters; they appear after these three.',
         fields: [
           { key: 'title', label: 'Heading', type: 'text', default: 'In Service of the Nation' },
           { key: 'lede', label: 'Introduction', type: 'textarea', default: 'The journey of India’s oldest railway bookseller began in the late nineteenth century, with a personal collection of books placed at Allahabad Railway Station.' },
@@ -253,6 +289,7 @@ export const PAGES = [
 // Upload rules for the collections (not tied to one page section)
 export const COLLECTIONS = {
   news: { label: 'News stories', limits: { maxCount: 12, maxWidth: 1600, targetKB: 250 } },
+  chapters: { label: 'History chapters', limits: { maxCount: 4, maxWidth: 1600, targetKB: 260 } },
   milestones: { label: 'Milestones', limits: { maxCount: 8, maxWidth: 1600, targetKB: 250 } },
   chronicles: { label: 'Chronicles', limits: { maxCount: 20, maxWidth: 2000, targetKB: 350 } },
   submissions: { label: 'Visitor submissions', limits: { maxCount: 4, maxWidth: 2000, targetKB: 400 } },
@@ -290,6 +327,12 @@ export const CHRONICLE_KINDS = {
   testimony: 'Testimonies',
   letter: 'Letters & papers',
 };
+
+export const CHAPTER_THEMES = { paper: 'Paper (light)', maroon: 'Maroon (dark, for a quotation)' };
+
+// Extra history chapters added from the admin. They follow the three built-in chapters
+// (home.history + history.origins/people/culture) on the home cube and the History page.
+export const DEFAULT_CHAPTERS = [];
 
 // Milestones from the site-map deck. Only 1877, 1922 and 2027 have descriptions so far.
 export const DEFAULT_MILESTONES = [

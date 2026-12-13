@@ -2,7 +2,7 @@
 // reached (e.g. the static GitHub Pages build), the built-in defaults are used, so
 // every page always renders.
 
-import { defaultContent, DEFAULT_MILESTONES, DEFAULT_CHRONICLES } from '../../shared/schema.js';
+import { defaultContent, DEFAULT_CHAPTERS, DEFAULT_MILESTONES, DEFAULT_CHRONICLES } from '../../shared/schema.js';
 
 export const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const BASE = import.meta.env.BASE_URL;
@@ -35,7 +35,7 @@ function withDefaults(data) {
     const s = data.content?.[id] || {};
     content[id] = { fields: { ...d.fields, ...s.fields }, images: { ...d.images, ...s.images } };
   }
-  return { ...data, content };
+  return { ...data, chapters: data.chapters ?? DEFAULT_CHAPTERS, content };
 }
 
 let cache;
@@ -50,7 +50,7 @@ export function loadContent() {
       if (!res.ok || !res.headers.get('content-type')?.includes('json')) throw new Error(res.status);
       return withDefaults(await res.json());
     } catch {
-      return withDefaults({ milestones: DEFAULT_MILESTONES, chronicles: DEFAULT_CHRONICLES, news: [], offline: true });
+      return withDefaults({ chapters: DEFAULT_CHAPTERS, milestones: DEFAULT_MILESTONES, chronicles: DEFAULT_CHRONICLES, news: [], offline: true });
     }
   })();
   return cache;
