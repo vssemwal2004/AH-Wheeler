@@ -1,8 +1,14 @@
-// Masthead (the signboard): on the home page it stays full height over the stall and condenses once
-// the History section comes up; on inner pages it condenses after a short scroll.
+// Masthead (the signboard): on the home page it stays full height only over the stall as it first
+// stands, and condenses once the stall has opened and the archive slideshow comes up (the hero
+// tells it where: setCondensePoint), or else when the History section comes up; on inner pages
+// it condenses after a short scroll.
 // Small screens get a full-screen menu.
 
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+// the scroll position (px) where the home page's header condenses, set by the hero
+let condenseAt = null;
+export function setCondensePoint(fn) { condenseAt = fn; ScrollTrigger.refresh(); }
 
 export function initMasthead({ lenis }) {
   const header = document.querySelector('[data-masthead]');
@@ -22,7 +28,8 @@ export function initMasthead({ lenis }) {
 
   ScrollTrigger.create({
     ...(home
-      ? { trigger: home, start: 'top 90%', refreshPriority: -1 } // measured after the hero's pin spacer
+      // measured after the hero's pin spacer
+      ? { start: () => condenseAt?.() ?? home.getBoundingClientRect().top + scrollY - innerHeight * 0.9, refreshPriority: -1 }
       : { start: 60 }),
     end: () => ScrollTrigger.maxScroll(window) + 1,
     onToggle: (self) => header.classList.toggle('is-condensed', self.isActive),

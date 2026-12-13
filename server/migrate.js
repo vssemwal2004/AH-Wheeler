@@ -40,6 +40,13 @@ export async function migrate() {
         const photo = photos.find((p) => p.src === source.replace(/\.svg$/, '.jpg'));
         if (photo) places[i] = await importImage(photo, 'home.hero');
       }
+      // The band became a strip that runs round the stall: a list that is still exactly the
+      // first five built-in landmarks gets the rest of the built-in places after them.
+      const source = (item) => db.media.find((m) => m.id === item?.mediaId)?.source || item?.src || '';
+      const first = photos.slice(0, 5).map((p) => p.src);
+      if (places.length === 5 && places.every((item, i) => source(item) === first[i])) {
+        for (const p of photos.slice(5)) places.push(await importImage(p, 'home.hero'));
+      }
     }
 
     if (!Array.isArray(db.chapters)) db.chapters = structuredClone(DEFAULT_CHAPTERS);

@@ -6,40 +6,22 @@
 //   1 · swings the glass doors of the front almirahs open, the lights inside come up and a
 //       few books lean out of their shelves
 //   2 · moves the view into the almirahs
-//   3 · brings rows of archive photographs out, one row at a time, each photo flipping up
-//       like an index tab, and drifts the rows across the screen in alternate directions
+//   3 · dims the stall and brings up the archive slideshow: three photographs at a time,
+//       the next three every 10 seconds (components/slideshow.js). The section stays pinned
+//       a little longer so it can be seen, then the next section scrolls in.
 // Landmarks: admin › Home › Hero › Famous places. Photographs: admin › Home › Hero › Photo reel.
 // Only transforms and opacities change while scrolling, each on its own layer.
 
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { stockWindows, fillPlaces, runBand } from '../components/kiosk.js';
+import { makeSlideshow } from '../components/slideshow.js';
+import { setCondensePoint } from '../components/masthead.js';
 import { im, esc, asset } from '../lib/content.js';
 import { defaultContent } from '../../shared/schema.js';
 
-const ROWS = 3;
 // past this the stall's texture only gets softer
 const MAX_ZOOM = 1.9;
-
-const card = (p) => `
-  <figure class="reel__card">
-    <span class="reel__photo"><img src="${esc(asset(p.src))}" alt="${esc(p.alt || '')}" loading="lazy" decoding="async"></span>
-    ${p.caption ? `<figcaption class="reel__caption">${esc(p.caption)}</figcaption>` : ''}
-  </figure>`;
-
-// Each row starts at a different photo and repeats the list until it is well over two
-// screens wide, so it can drift a long way without running out.
-function buildReel(rowsEl, photos) {
-  const per = Math.max(6, Math.ceil((innerWidth * 2.4) / 260));
-  rowsEl.innerHTML = Array.from({ length: ROWS }, (_, r) => {
-    const start = Math.floor((photos.length / ROWS) * r);
-    const list = Array.from({ length: Math.max(per, photos.length) }, (_, i) => photos[(start + i) % photos.length]);
-    return `<div class="reel__row" data-dir="${r % 2 ? 1 : -1}"><div class="reel__track">${list.map(card).join('')}</div></div>`;
-  }).join('');
-  // a photograph that cannot load (e.g. the API restarting) leaves no empty frame behind
-  rowsEl.querySelectorAll('img').forEach((img) => img.addEventListener('error', () => { img.closest('.reel__card').hidden = true; }, { once: true }));
-  return [...rowsEl.querySelectorAll('.reel__row')];
-}
 
 // Credits that the photographs' licences ask for: the landmarks, after the fixed entry for
 // the platform behind the stall.
@@ -84,10 +66,10 @@ export function initHero(data, { reduce }) {
   fillCredits(hero.querySelector('[data-hero-credits]'), places.length ? places : builtIn);
 
   const photos = (im(data, 'home.hero', 'reel') || []).filter((p) => p?.src);
-  const rows = photos.length ? buildReel(reel.querySelector('[data-reel-rows]'), photos) : [];
-  if (!rows.length) reel.hidden = true;
+  const show = photos.length ? makeSlideshow(reel, photos, { auto: !reduce }) : null;
+  if (!show) reel.hidden = true;
 
-  // ── Reduced motion: the doors simply stand open; the photographs sit below the stall ──
+  // ── Reduced motion: the doors simply stand open; the slides sit below the stall, changed by hand ──
   if (reduce) {
     reel.classList.add('reel--static');
     hero.after(reel);
@@ -127,13 +109,15 @@ export function initHero(data, { reduce }) {
       y: clamp(H / 2 - (b.y + b.h / 2) * s, H - H * s, 0),
     };
   };
-  const drift = (row) => Math.max(0, Math.min(row.firstElementChild.scrollWidth - innerWidth, innerWidth * 1.1));
 
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
-      trigger: hero, start: 'top top', end: () => `+=${innerHeight * (rows.length ? 3.2 : 1.6)}`,
+      trigger: hero, start: 'top top', end: () => `+=${innerHeight * (show ? 2.2 : 1.1)}`,
       pin: true, scrub: 0.7, anticipatePin: 1, invalidateOnRefresh: true, fastScrollEnd: true,
+      // the slideshow's timer runs only while it is up on screen (from 0.5 of the way: see 3)
+      onUpdate: (self) => show?.setActive(self.isActive && self.progress > 0.5),
+      onToggle: (self) => { if (!self.isActive) show?.setActive(false); },
     },
   });
 
@@ -159,23 +143,19 @@ export function initHero(data, { reduce }) {
     { scale: 1, x: 0, y: 0 },
     { scale: () => zoom().s, x: () => zoom().x, y: () => zoom().y, duration: 0.22, ease: 'power2.inOut', immediateRender: false }, 0.06);
 
-  if (!rows.length) { tl.to({}, { duration: 0.2 }); return; }
+  if (!show) { tl.to({}, { duration: 0.06 }); return; }
 
-  // 3 · the stall dims and the archive comes out
-  tl.to(hero.querySelector('[data-hero-shade]'), { opacity: 1, duration: 0.1 }, 0.22)
-    .to(reel, { autoAlpha: 1, duration: 0.01 }, 0.24)
-    .from(reel.querySelector('.reel__label'), { opacity: 0, y: 16, duration: 0.08 }, 0.5);
+  // the big signboard belongs to the stall as it first stands: the header condenses as the
+  // slideshow comes up (0.25 on the timeline, see below)
+  const SLIDES_AT = 0.25;
 
-  rows.forEach((row, r) => {
-    const cards = row.querySelectorAll('.reel__card');
-    const at = 0.27 + r * 0.08;
-    tl.fromTo(cards,
-      { rotationX: -96, yPercent: 30, opacity: 0, transformOrigin: '50% 100%' },
-      { rotationX: 0, yPercent: 0, opacity: 1, duration: 0.12, ease: 'power3.out', stagger: { each: 0.012 } }, at);
-    // and the rows drift across the screen, alternate directions
-    const dir = Number(row.dataset.dir);
-    tl.fromTo(row.firstElementChild,
-      { x: () => (dir > 0 ? -drift(row) : 0) },
-      { x: () => (dir > 0 ? 0 : -drift(row)), duration: 1 - at, ease: 'none' }, at);
+  // 3 · the stall dims and the slideshow comes up; the section then stays pinned a while
+  //     (the hold below) so the slides can be seen before the next section scrolls in
+  tl.to(hero.querySelector('[data-hero-shade]'), { opacity: 1, duration: 0.08 }, 0.22)
+    .fromTo(reel, { autoAlpha: 0, scale: 0.96 }, { autoAlpha: 1, scale: 1, duration: 0.08, ease: 'power2.out', immediateRender: false }, SLIDES_AT)
+    .to({}, { duration: 0.35 }, 0.33);
+  setCondensePoint(() => {
+    const st = tl.scrollTrigger;
+    return st.start + (st.end - st.start) * (SLIDES_AT / tl.duration());
   });
 }

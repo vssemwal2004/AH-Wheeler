@@ -159,7 +159,7 @@ export function runBand(bands, { stage, still = false } = {}) {
   // The strip moves only with the page: scrolling down runs it right to left, scrolling up
   // left to right, and it stops when the scrolling stops. It eases after the scroll so a
   // flick of the wheel glides rather than jumps.
-  const RATE = 0.9; // px of strip per px of page scroll
+  const RATE = 2; // px of strip per px of page scroll: the band is on screen for the first ~800 px
   let raf = 0, visible = true;
   pos = scrollY * RATE; place();
   const frame = () => {

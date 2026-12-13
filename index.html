@@ -43,7 +43,7 @@
          signboard; below it a backlit band of India's landmarks (admin › Home › Hero › Famous
          places), glass windows stocked with magazines and cloth-bound books, and the teak
          counter with the headline. Scrolling swings the glass open like an almirah, moves into
-         the stall and the archive photographs (admin › Home › Hero › Photo reel) come out. -->
+         the stall and the archive photographs (admin › Home › Hero › Photo reel) are shown three at a time. -->
     <section class="chapter hero theme-dark" id="hero" data-chapter="The Stall">
       <div class="hero__stage" data-hero-stage>
         <!-- the station around the stall, out of focus -->
@@ -124,11 +124,18 @@
         </div>
         <div class="hero__shade" data-hero-shade aria-hidden="true"></div>
 
-        <!-- Photo reel: filled from the admin (Home › Hero › Photo reel) -->
-        <div class="reel" data-reel aria-hidden="true">
-          <div class="reel__rows" data-reel-rows></div>
+        <!-- Photo slideshow, three photographs at a time: filled from the admin (Home › Hero › Photo reel) -->
+        <section class="reel" data-reel aria-roledescription="carousel" aria-label="From the A.H. Wheeler archive">
           <p class="reel__label"><span data-c="home.hero.reelLabel">From the A.H. Wheeler archive</span></p>
-        </div>
+          <div class="reel__deck" data-reel-deck aria-live="off"></div>
+          <div class="reel__controls">
+            <button class="reel__btn" type="button" data-reel-prev aria-label="Previous photographs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <div class="reel__dots" data-reel-dots></div>
+            <button class="reel__btn" type="button" data-reel-play aria-label="Pause the slideshow" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 5v14M15 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
+            <button class="reel__btn" type="button" data-reel-next aria-label="Next photographs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <span class="reel__timer" aria-hidden="true"><i data-reel-timer></i></span>
+        </section>
       </div>
     </section>
 
