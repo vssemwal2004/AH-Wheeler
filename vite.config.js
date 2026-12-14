@@ -8,7 +8,8 @@ const pages = ['index', 'about', 'history', 'timeline', 'chronicles', 'news', 's
 const api = process.env.DEV_API_TARGET || `http://localhost:${process.env.PORT || 5174}`;
 
 export default defineConfig({
-  base: '/AH-Wheeler/',
+  // '/AH-Wheeler/' for GitHub Pages (default); set VITE_BASE=/ to host at a domain root (Render)
+  base: process.env.VITE_BASE || '/AH-Wheeler/',
   build: {
     rollupOptions: { input: Object.fromEntries(pages.map((p) => [p, resolve(__dirname, `${p}.html`)])) },
   },

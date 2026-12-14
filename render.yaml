@@ -1,0 +1,27 @@
+# Render Blueprint: one Node web service serves the site, API and uploads.
+# NOTE: free instances have an ephemeral filesystem. db.json and uploads reset on
+# every deploy/restart (the site re-seeds from defaults). Add a disk (paid) to persist.
+services:
+  - type: web
+    name: taskly-website
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/content
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: VITE_BASE
+        value: /
+      - key: BASE
+        value: /
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

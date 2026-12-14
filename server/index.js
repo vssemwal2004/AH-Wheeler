@@ -70,7 +70,7 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 const dist = path.join(root, 'dist');
 if (fs.existsSync(dist)) {
   app.use(BASE, express.static(dist, { extensions: ['html'] }));
-  app.get('/', (req, res) => res.redirect(BASE));
+  if (BASE !== '/') app.get('/', (req, res) => res.redirect(BASE));
 }
 
 app.use((err, req, res, next) => {
