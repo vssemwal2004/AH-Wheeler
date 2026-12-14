@@ -59,6 +59,9 @@ app.use(express.json({ limit: '1mb' }));
 
 app.use('/uploads', express.static(UPLOADS, { maxAge: '30d', immutable: true, fallthrough: false }));
 
+// Lightweight liveness check for Render (no DB or auth work)
+app.get('/api/health', (req, res) => res.json({ status: 'ok', uptime: Math.round(process.uptime()) }));
+
 app.post('/api/auth/login', login);
 app.post('/api/auth/logout', logout);
 app.get('/api/auth/me', me);
